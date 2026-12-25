@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-1619";
+import { esc } from "./app.js?v=1225-1625";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -70,6 +70,11 @@ export function styleHtml(p, meta) {
 
 // The chips under the profile name: the role first (teal), then the other shot tags.
 export const chips = (p, more, meta) => (p.role || more.length ? `<div class="chips">${p.role ? `<span class="role" title="Role: the play-style number where he stands highest, if he is in the top fifth of players. A player needs ${meta.role_min} shots this season.">Role: ${esc(p.role)}</span>` : ""}${more.map((t) => `<span title="A tag means that zone's share of his shots is in the top fifth of the league.">${esc(t)}</span>`).join("")}</div>` : "");
+
+// "Same stats" twins: one line of numbers per game, for example "26.5 PTS, 3.0 REB". The last number of a line is FG%.
+export const statLine = (v, meta) => v.map((x, i) => (x === null ? "" : `${x.toFixed(1)} ${meta.stat_names[i]}`)).filter(Boolean).join(", ");
+// The note under a "Same stats" list. none = the list is empty, old = the card is a past season.
+export const statNote = (meta, none, old) => `${none ? (old ? "The stats list is for this season's cards only. " : `He needs ${meta.stat_gate[0]} games and ${meta.stat_gate[1]} minutes a game for this list. `) : ""}Same stats: the players whose numbers per game are most alike in points, rebounds, assists, threes made and free throws made. This list uses no shot map and no model. FG% is shown but not used: it was not steady enough between odd and even games. 100% = identical, 0% = as far apart as the two most different players this season.`;
 
 // The shots he set up last season: where his teammates scored off his passes. The model reads this map as it reads a shot map (spike20).
 // The map follows the team more than the passer (spike21), so the data file has it only for a passer who is still on that team.

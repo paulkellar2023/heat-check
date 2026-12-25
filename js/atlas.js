@@ -1,7 +1,7 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-1619";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml } from "./shared.js?v=1225-1619";
+import { esc } from "./app.js?v=1225-1625";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote } from "./shared.js?v=1225-1625";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";
@@ -110,10 +110,11 @@ export function renderAtlas(root, { players, meta, byId }, params) {
       ${p.card === "own" ? `<div class="note"><b>Few shots this season.</b> The map is ${pct}% this season and ${100 - pct}% his ${last} season.</div>` : ""}
       ${!canTwin ? `<div class="note"><b>Early card.</b> No full ${last} season and ${p.fga} shots. The map is ${pct}% his own shots and ${100 - pct}% the average ${{ G: "guard", F: "forward", C: "center" }[p.mix.position]}. Twins start at ${meta.min_attempts} shots.</div>`
       : `<div><div class="label" style="margin-bottom:8px">Five nearest twins</div>
-          <div class="switch"><button data-kind="dna" aria-pressed="${kind === "dna"}">Shot DNA</button><button data-kind="spot" aria-pressed="${kind === "spot"}">Same spots</button></div>
+          <div class="switch"><button data-kind="dna" aria-pressed="${kind === "dna"}">Shot DNA</button><button data-kind="spot" aria-pressed="${kind === "spot"}">Same spots</button>${meta.stat_names ? `<button data-kind="stat" aria-pressed="${kind === "stat"}">Same stats</button>` : ""}</div>
           ${old ? `<div class="switch" style="margin-top:6px"><button data-among="now" aria-pressed="${among === "now"}">Among current players</button><button data-among="past" aria-pressed="${among === "past"}">Among past seasons</button></div>` : ""}
-          <ol class="twins">${list.map((t) => `<li><button data-id="${t.id}"${t.season === undefined ? "" : ` data-season="${t.season}"`}>${esc(t.p ? t.p.name : t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</button><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%;background:${t.p ? tone(t.p) : "#1B1F3B"}"></i></div><span>${t.sim.toFixed(2)}</span></li>`).join("")}</ol>
-          <p class="small" style="margin-top:8px">${kind === "dna" ? "Shot DNA: the players the model finds most alike. It looks at where he shoots, what he makes, and how many of his shots come on the move." : "Same spots: the players who shoot from the same places."} 1.00 = identical.</p></div>`}`;
+          ${kind === "stat" && p.stats ? `<p class="statline" style="margin-top:8px"><b>${esc(short(p.name))}:</b> ${statLine(p.stats, meta)}</p>` : ""}
+          <ol class="twins">${list.map((t) => `<li><button data-id="${t.id}"${t.season === undefined ? "" : ` data-season="${t.season}"`}>${esc(t.p ? t.p.name : t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</button><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%;background:${t.p ? tone(t.p) : "#1B1F3B"}"></i></div><span>${kind === "stat" ? `${Math.round(t.sim * 100)}%` : t.sim.toFixed(2)}</span>${kind === "stat" ? `<em>${statLine(t.line, meta)}</em>` : ""}</li>`).join("")}</ol>
+          <p class="small" style="margin-top:8px">${kind === "stat" ? statNote(meta, !list.length, isPast(p)) : kind === "dna" ? "Shot DNA: the players the model finds most alike. It looks at where he shoots, what he makes, and how many of his shots come on the move." : "Same spots: the players who shoot from the same places."}${kind === "stat" ? "" : " 1.00 = identical."}</p></div>`}`;
 
     const names = [...(p.three_and_d ? ["3 and D"] : []), ...p.tags];
     root.querySelector("#profile").innerHTML = `
