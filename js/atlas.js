@@ -1,7 +1,7 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-1637";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks } from "./shared.js?v=1225-1637";
+import { esc } from "./app.js?v=1225-1649";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks } from "./shared.js?v=1225-1649";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";
@@ -18,7 +18,9 @@ export function renderAtlas(root, { players, meta, byId }, params) {
   const top = players.reduce((a, b) => (b.fga > a.fga ? b : a));
   const last = span(meta.season - 1), old = meta.history_seasons;
   const has = (c) => players.some((p) => p.card === c);
-  const share = meta.atlas_explained ? `${Math.round(meta.atlas_explained[0] * 100)}% OF HOW PLAYERS DIFFER` : "";
+  // how much of the difference between players' shot spots each line of the map shows, as a sentence under the map
+  const part = (meta.atlas_explained || []).map((v) => Math.round(v * 100));
+  const share = part.length ? ` The left-to-right line alone explains ${part[0]}% of the difference between players in where they shoot${part[0] >= 62 && part[0] <= 71 ? " (about two thirds)" : ""}. The up-and-down line adds ${part[1]}%.` : "";
   const changed = players.filter((p) => p.drift && p.drift.notable).sort((a, b) => b.drift.move - a.drift.move).slice(0, 6);
   const isPast = (p) => p.season !== undefined;
   const title = (p) => isPast(p) ? `${p.name}, ${span(p.season)}` : p.name;
@@ -35,7 +37,7 @@ export function renderAtlas(root, { players, meta, byId }, params) {
       </div>
       <div class="key"><span><i></i>${meta.min_attempts}+ shots</span>${has("own") ? `<span><i class="ring"></i>few shots so far, blended with ${last}</span>` : ""}${has("position") ? `<span><i class="open"></i>early card</span>` : ""}<span><i class="past"></i>a past season</span></div>
       <div class="plot-row">
-        <div class="y-name"><div>IN-BETWEEN GAME &larr; AXIS 2 &rarr; RIM AND CORNERS ONLY</div></div>
+        <div class="y-name"><div>IN-BETWEEN GAME &larr; <span>2ND BIGGEST DIFFERENCE </span>&rarr; RIM AND CORNERS ONLY</div></div>
         <div class="plot" id="plot">
           <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${players.length} players by shot location. Use the search box to pick a player.">
             <line class="mid" x1="${px({ x: middle(xs) }).toFixed(1)}" y1="0" x2="${px({ x: middle(xs) }).toFixed(1)}" y2="${H}" stroke-width="1.5" stroke-dasharray="6 6"/>
@@ -47,8 +49,8 @@ export function renderAtlas(root, { players, meta, byId }, params) {
           <div class="tip" id="tip" hidden></div>
         </div>
       </div>
-      <div class="x-name"><span>&larr; JUMP SHOOTERS</span><span>${share}</span><span>RIM FINISHERS &rarr;</span></div>
-      <p class="small">Players who shoot from the same places sit close together. Dashed lines: the middle player in each direction. Pick a dot or search a name. The lines go to the five players who shoot most like him.</p>
+      <div class="x-name"><span>&larr; JUMP SHOOTERS</span><span>THE BIGGEST DIFFERENCE BETWEEN PLAYERS</span><span>RIM FINISHERS &rarr;</span></div>
+      <p class="small">Players who shoot from the same places sit close together.${share} Dashed lines: the middle player in each direction. Pick a dot or search a name. The lines go to the five players who shoot most like him.</p>
       <div class="profile" id="profile" aria-live="polite"></div>
       <div class="fig2">
         <div class="label" style="margin-bottom:6px">Fig. 2 / Who changed most since last season</div>

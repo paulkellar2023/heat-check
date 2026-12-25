@@ -57,11 +57,13 @@ h1, h2, h3, p { margin: 0; }
 .key { flex-wrap: wrap; }
 .key i.ring { background: #2456A6; border: 2px dashed var(--ink); }
 .plot-row { display: flex; gap: 8px; }
-.y-name { flex: 0 0 22px; display: flex; align-items: center; justify-content: center; }
-.y-name div { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 14px; letter-spacing: .08em; font-weight: 700; }
+.y-name { flex: 0 0 22px; position: relative; overflow: hidden; }
+.y-name div { position: absolute; top: 50%; left: 50%; writing-mode: vertical-rl; transform: translate(-50%, -50%) rotate(180deg); white-space: nowrap; font-size: 12px; letter-spacing: .04em; font-weight: 700; }
 .plot { position: relative; flex: 1 1 0; min-width: 0; border: 3px solid var(--ink); border-radius: 10px; background: var(--paper); overflow: hidden; }
 .plot svg { display: block; width: 100%; height: auto; }
 .x-name { display: flex; justify-content: space-between; gap: 8px; padding-left: 30px; font-size: 14px; letter-spacing: .08em; font-weight: 700; }
+.x-name span { white-space: nowrap; }
+.x-name span:nth-child(2) { white-space: normal; text-align: center; }
 .dot { cursor: pointer; stroke: var(--ink); stroke-width: 0; opacity: .8; transform-box: fill-box; transform-origin: center;
   transition: opacity .35s ease, transform .35s cubic-bezier(.3, 1.6, .5, 1); animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--i) * 2.2ms); }
 .dot.prov { fill: var(--paper); stroke-width: 2; stroke-dasharray: 3 2; }
@@ -213,7 +215,8 @@ input[type="range"] { width: 100%; accent-color: var(--ink); min-height: 32px; }
   .mast h1 { font-size: 40px; } .mast h1 img { width: 40px; height: 40px; }
   .tagline { font-size: 20px; }
   .mast-side { text-align: left; } #nav { justify-content: flex-start; }
-  .x-name span:nth-child(2) { display: none; }
+  .x-name span:nth-child(2), .y-name span { display: none; }
+  .y-name div { font-size: 9px; letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .dot, .track b, .twins .meter i, .face, .pill { transition: none; animation: none; } }
 

@@ -15,6 +15,24 @@ export function renderAbout(root, { meta }) {
     <p style="margin-top:10px"><b>What the model does not see.</b> It reads shot maps and nothing else. It gets no points, rebounds, assists, minutes or any other box score number. Each dot on the Atlas is placed by where that player shoots. So two players who are close on the map take their shots from the same places, but they can be far apart in points a game. A star and a bench player can sit side by side.</p>
   </section>
   <section>
+    <h2>Where the computer vision is</h2>
+    <p>The centre of this project is a model that looks at pictures. It does not read a table of statistics.</p>
+    <ul>
+      <li><b>The picture.</b> One player in one season is one small image: 25 squares wide and 20 squares high. It has three layers, like the red, green and blue layers of a photo: where he shoots, what he makes, and his shots off movement.</li>
+      <li><b>The model.</b> A small convolutional network, the same kind of model that reads photos. It slides a window of 3 by 3 squares over the picture. So it sees shapes, for example a cluster in one corner, an arc of threes or a hot spot at the rim, and not single squares one by one. It has about 23,000 learned numbers and runs on a laptop.</li>
+      <li><b>How it learned.</b> Nobody gave it labels such as "shooter" or "big man". It got two random halves of one player's season as two pictures. Its only task was to put those two close together and far from the pictures of other players.</li>
+      <li><b>What it gives.</b> 16 numbers for each picture. Two players with similar pictures get similar numbers. This is the Shot DNA.</li>
+    </ul>
+    <table class="words">
+      <tr><th>Uses the vision model</th><th>Does not use it</th></tr>
+      <tr><td>Shot DNA twins on the Atlas and Players screens</td><td>The two lines of the Atlas map (shot spots only, with a simple method)</td></tr>
+      <tr><td>The check for a real change in how a player shoots since last season</td><td>The "Same spots" and "Same stats" twin lists</td></tr>
+      <tr><td>The similar passers under "The shots he set up"</td><td>The play-style numbers, the role names and the Teams screen</td></tr>
+      <tr><td></td><td>The match on the Build your card screen</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">Why a vision model: squares that are next to each other belong together, and a table of separate numbers loses that. The test below shows what this is worth.</p>
+  </section>
+  <section>
     <h2>The test</h2>
     <p>Seasons 2023-24 and 2024-25 were kept out until the end, and the network never saw the test players. The score is how often half a season of shots finds the right player first.</p>
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">
