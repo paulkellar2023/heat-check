@@ -1,6 +1,6 @@
 // Players screen: one player as a trading card that flips, his seasons as a film, his twins, and his profile in words.
-import { esc } from "./app.js?v=1225-1625";
-import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short, statLine, statNote } from "./shared.js?v=1225-1625";
+import { esc } from "./app.js?v=1225-1634";
+import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short, statLine, statNote, badge, marks } from "./shared.js?v=1225-1634";
 
 let kind = "dna", among = "now", flipped = false, timer = null, zoom = true;
 const W = 800, H = 480, PAD = 30;
@@ -53,7 +53,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
 
   function twins(p) {
     const raw = p.season !== undefined ? p[`${among}_${kind}`] : among === "now" ? p[`${kind}_twins`] : p[`past_${kind}_twins`];
-    return (raw || []).slice(0, 5).map((t) => ({ ...t, name: t.name || (byId.get(t.id) || {}).name })).filter((t) => t.name);
+    return (raw || []).slice(0, 5).map((t) => ({ ...t, name: t.name || (byId.get(t.id) || {}).name, p: t.season === undefined ? byId.get(t.id) : past && past.byKey.get(`${t.id}-${t.season}`) })).filter((t) => t.name);
   }
 
   // His point on the atlas in each season, joined in order. The bold arrow is the step into the season on the card.
@@ -115,7 +115,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
         <div class="art">${courtSvg(p, lg, meta, p.name)}</div>
         <div class="ribbons"><div class="ribbon">${esc(names[0])}</div>${p.role ? `<div class="ribbon role">${esc(p.role)}</div>` : ""}</div>
         <div class="strip"><div><b>${p.fga}</b>shots</div>${e ? `<div><b>${e.efg.toFixed(1)}</b>eFG%</div><div><b>${signed(e.efg - e.xefg)}</b>vs. an average shooter</div>` : ""}</div>
-        <div class="plate"><div class="pname">${esc(p.name)}</div><div class="pteam">${esc(p.team || "")}</div></div>
+        <div class="plate"><div class="pname">${esc(p.name)}</div><div class="pteam">${badge(p.team)}${esc(p.team || "")}</div></div>
       </div>
       <div class="face back">
         <div class="band"><span>${esc(p.name)}</span><span>${when}</span></div>
@@ -138,7 +138,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
       <div class="switch"><button data-kind="dna" aria-pressed="${kind === "dna"}">Shot DNA</button><button data-kind="spot" aria-pressed="${kind === "spot"}">Same spots</button>${meta.stat_names ? `<button data-kind="stat" aria-pressed="${kind === "stat"}">Same stats</button>` : ""}</div>
       <div class="switch" style="margin-top:6px"><button data-among="now" aria-pressed="${among === "now"}">Among current players</button><button data-among="past" aria-pressed="${among === "past"}">Among past seasons</button></div>
       ${kind === "stat" && p.stats ? `<p class="statline" style="margin-top:8px"><b>${esc(short(p.name))}:</b> ${stats(p.stats)}</p>` : ""}
-      <ol class="twins">${list.map((t) => `<li><a href="#/players?p=${t.id}${t.season === undefined ? "" : `&s=${t.season}`}">${esc(t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</a><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%"></i></div><span>${kind === "stat" ? `${Math.round(t.sim * 100)}%` : t.sim.toFixed(2)}</span>${kind === "stat" ? `<em>${stats(t.line)}</em>` : ""}</li>`).join("")}</ol>
+      <ol class="twins">${list.map((t) => `<li>${marks(t.p)}<a href="#/players?p=${t.id}${t.season === undefined ? "" : `&s=${t.season}`}">${esc(t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</a><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%"></i></div><span>${kind === "stat" ? `${Math.round(t.sim * 100)}%` : t.sim.toFixed(2)}</span>${kind === "stat" ? `<em>${stats(t.line)}</em>` : ""}</li>`).join("")}</ol>
       ${kind === "stat" ? `<p class="small" style="margin-top:8px">${statNote(meta, !list.length, p.season !== undefined)}</p>` : `
       <p class="small" style="margin-top:8px">${kind === "dna" ? "Shot DNA: the players the model finds most alike. It looks at where he shoots, what he makes, and how many of his shots come on the move." : "Same spots: the players who shoot from the same places."} 1.00 = identical.</p>`}`;
     root.querySelector("#pprofile").innerHTML = `
@@ -178,7 +178,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
     } else if (b.dataset.season) { clearInterval(timer); timer = null; go(Number(b.dataset.season)); }
     else if (b.dataset.zoom) { zoom = b.dataset.zoom === "1"; draw(); }
     else if (b.dataset.kind) { kind = b.dataset.kind; draw(); }
-    else if (b.dataset.among) { among = b.dataset.among; draw(); }
+    else if (b.dataset.among) { among = b.dataset.among; draw(); if (among === "past" && !past) loadPast().then(draw, () => {}); }
   });
   draw();
 }

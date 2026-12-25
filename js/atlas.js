@@ -1,7 +1,7 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-1625";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote } from "./shared.js?v=1225-1625";
+import { esc } from "./app.js?v=1225-1634";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks } from "./shared.js?v=1225-1634";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";
@@ -53,7 +53,7 @@ export function renderAtlas(root, { players, meta, byId }, params) {
       <div class="fig2">
         <div class="label" style="margin-bottom:6px">Fig. 2 / Who changed most since last season</div>
         <p class="small" style="margin-bottom:10px">Every player's shots vary a little from game to game. These players changed by at least twice that normal swing, so the change is probably real.</p>
-        ${changed.length ? `<ul class="moves">${changed.map((p) => `<li><button data-id="${p.id}">${esc(p.name)}</button><span>${esc(heading(p))}. The change is ${p.drift.ratio}x his normal game-to-game swing.</span></li>`).join("")}</ul>`
+        ${changed.length ? `<ul class="moves">${changed.map((p) => `<li><button data-id="${p.id}">${marks(p)}${esc(p.name)}</button><span>${esc(heading(p))}. The change is ${p.drift.ratio}x his normal game-to-game swing.</span></li>`).join("")}</ul>`
         : `<p>No player has changed by more than twice his normal game-to-game swing.</p>`}
       </div>
     </div>
@@ -100,7 +100,7 @@ export function renderAtlas(root, { players, meta, byId }, params) {
 
     const pct = p.mix ? Math.round(p.mix.own_weight * 100) : 100, when = isPast(p) ? span(p.season) : "this season";
     root.querySelector("#panel").innerHTML = `
-      <div class="panel-top label"><span>${isPast(p) ? `Past season ${span(p.season)}` : "Selected player"}</span><span>${esc(p.team || "")}</span></div>
+      <div class="panel-top label"><span>${isPast(p) ? `Past season ${span(p.season)}` : "Selected player"}</span><span>${badge(p.team)}${esc(p.team || "")}</span></div>
       <h2>${esc(p.name)}</h2>
       <div class="small">${p.fga} shots ${isPast(p) ? `in ${when}` : when}</div>
       <div class="bars">${[["Jump shooters", "Rim finishers", rank(p.x, xs)], ["In-between game", "Rim and corners only", rank(p.y, ys)]].map(([lo, hi, v]) =>
@@ -113,7 +113,7 @@ export function renderAtlas(root, { players, meta, byId }, params) {
           <div class="switch"><button data-kind="dna" aria-pressed="${kind === "dna"}">Shot DNA</button><button data-kind="spot" aria-pressed="${kind === "spot"}">Same spots</button>${meta.stat_names ? `<button data-kind="stat" aria-pressed="${kind === "stat"}">Same stats</button>` : ""}</div>
           ${old ? `<div class="switch" style="margin-top:6px"><button data-among="now" aria-pressed="${among === "now"}">Among current players</button><button data-among="past" aria-pressed="${among === "past"}">Among past seasons</button></div>` : ""}
           ${kind === "stat" && p.stats ? `<p class="statline" style="margin-top:8px"><b>${esc(short(p.name))}:</b> ${statLine(p.stats, meta)}</p>` : ""}
-          <ol class="twins">${list.map((t) => `<li><button data-id="${t.id}"${t.season === undefined ? "" : ` data-season="${t.season}"`}>${esc(t.p ? t.p.name : t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</button><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%;background:${t.p ? tone(t.p) : "#1B1F3B"}"></i></div><span>${kind === "stat" ? `${Math.round(t.sim * 100)}%` : t.sim.toFixed(2)}</span>${kind === "stat" ? `<em>${statLine(t.line, meta)}</em>` : ""}</li>`).join("")}</ol>
+          <ol class="twins">${list.map((t) => `<li>${marks(t.p)}<button data-id="${t.id}"${t.season === undefined ? "" : ` data-season="${t.season}"`}>${esc(t.p ? t.p.name : t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</button><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%;background:${t.p ? tone(t.p) : "#1B1F3B"}"></i></div><span>${kind === "stat" ? `${Math.round(t.sim * 100)}%` : t.sim.toFixed(2)}</span>${kind === "stat" ? `<em>${statLine(t.line, meta)}</em>` : ""}</li>`).join("")}</ol>
           <p class="small" style="margin-top:8px">${kind === "stat" ? statNote(meta, !list.length, isPast(p)) : kind === "dna" ? "Shot DNA: the players the model finds most alike. It looks at where he shoots, what he makes, and how many of his shots come on the move." : "Same spots: the players who shoot from the same places."}${kind === "stat" ? "" : " 1.00 = identical."}</p></div>`}`;
 
     const names = [...(p.three_and_d ? ["3 and D"] : []), ...p.tags];

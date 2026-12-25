@@ -1,6 +1,6 @@
 // Play screen: guess the player from his shot map, and watch where the league shot, season by season.
-import { esc } from "./app.js?v=1225-1625";
-import { span, courtSvg, courtHover, COURT_NOTE } from "./shared.js?v=1225-1625";
+import { esc } from "./app.js?v=1225-1634";
+import { span, courtSvg, courtHover, COURT_NOTE, marks } from "./shared.js?v=1225-1634";
 
 const ROUNDS = 5;
 let timer = null;
@@ -32,7 +32,7 @@ export function renderPlay(root, { players, meta, byId }) {
       <div class="guess-row">
         <div class="guess-court">${courtSvg(answer, meta, meta, "", false)}${COURT_NOTE}</div>
         <div class="options">${options.map((p) => `<button class="pill" data-pick="${p.id}"${done ? " disabled" : ""}${done && p.id === answer.id ? ' data-state="right"' : done && p.id === picked ? ' data-state="wrong"' : ""}>${esc(p.name)}</button>`).join("")}
-          ${done ? `<p><b>${picked === answer.id ? "Correct." : `No. It is ${esc(answer.name)}.`}</b> <a href="#/players?p=${answer.id}">See his card</a></p>
+          ${done ? `<p><b>${picked === answer.id ? "Correct." : `No. It is ${esc(answer.name)}.`}</b> ${marks(answer)} <a href="#/players?p=${answer.id}">See his card</a></p>
             <button class="pill go" id="next">${over ? `You got ${score} of ${ROUNDS}. Play again` : "Next map"}</button>` : ""}</div>
       </div>`;
   }

@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-1625";
+import { esc } from "./app.js?v=1225-1634";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -71,6 +71,27 @@ export function styleHtml(p, meta) {
 // The chips under the profile name: the role first (teal), then the other shot tags.
 export const chips = (p, more, meta) => (p.role || more.length ? `<div class="chips">${p.role ? `<span class="role" title="Role: the play-style number where he stands highest, if he is in the top fifth of players. A player needs ${meta.role_min} shots this season.">Role: ${esc(p.role)}</span>` : ""}${more.map((t) => `<span title="A tag means that zone's share of his shots is in the top fifth of the league.">${esc(t)}</span>`).join("")}</div>` : "");
 
+// Drawn marks next to a name. The badge is the team's three-letter code in two of its colors: a plain label, not a logo.
+// The mini card is the player's own shot map in 5-foot squares. Key = the last word of the team name.
+const TEAMS = { Hawks: ["ATL", "#C8102E", "#FDB927"], Celtics: ["BOS", "#007A33", "#BA9653"], Nets: ["BKN", "#000000", "#FFFFFF"], Hornets: ["CHA", "#1D1160", "#00788C"], Bulls: ["CHI", "#CE1141", "#000000"],
+  Cavaliers: ["CLE", "#860038", "#FDBB30"], Mavericks: ["DAL", "#00538C", "#B8C4CA"], Nuggets: ["DEN", "#0E2240", "#FEC524"], Pistons: ["DET", "#C8102E", "#1D42BA"], Warriors: ["GSW", "#1D428A", "#FFC72C"],
+  Rockets: ["HOU", "#CE1141", "#C4CED4"], Pacers: ["IND", "#002D62", "#FDBB30"], Clippers: ["LAC", "#C8102E", "#1D428A"], Lakers: ["LAL", "#552583", "#FDB927"], Grizzlies: ["MEM", "#5D76A9", "#12173F"],
+  Heat: ["MIA", "#98002E", "#F9A01B"], Bucks: ["MIL", "#00471B", "#EEE1C6"], Timberwolves: ["MIN", "#0C2340", "#78BE20"], Pelicans: ["NOP", "#0C2340", "#B4975A"], Knicks: ["NYK", "#006BB6", "#F58426"],
+  Thunder: ["OKC", "#007AC1", "#EF3B24"], Magic: ["ORL", "#0077C0", "#C4CED4"], "76ers": ["PHI", "#006BB6", "#ED174C"], Suns: ["PHX", "#1D1160", "#E56020"], Blazers: ["POR", "#E03A3E", "#000000"],
+  Kings: ["SAC", "#5A2D81", "#63727A"], Spurs: ["SAS", "#000000", "#C4CED4"], Raptors: ["TOR", "#CE1141", "#000000"], Jazz: ["UTA", "#002B5C", "#F9A01B"], Wizards: ["WAS", "#002B5C", "#E31837"] };
+export function badge(team) {
+  if (!team) return "";
+  const k = Object.keys(TEAMS).find((m) => team.endsWith(m)), [code, a, b] = k ? TEAMS[k] : [team.replace(/[^A-Z0-9]/g, "").slice(0, 3) || "?", "#1B1F3B", "#F2B134"];
+  const lum = [1, 3, 5].reduce((s, i, n) => s + parseInt(a.slice(i, i + 2), 16) * [.299, .587, .114][n], 0);
+  return `<abbr class="tbadge" style="background:${a};border-color:${b};color:${lum > 150 ? "#1B1F3B" : "#fff"}" title="${esc(team)}">${code}</abbr>`;
+}
+export function mini(p) {
+  if (!p || !(p.attempts_map || p.att)) return "";
+  const m = coarse(unpack(p).attempts_map), peak = Math.max(...m);
+  return `<svg class="mini" viewBox="0 0 ${GX} ${GY}" aria-hidden="true">${m.map((v, i) => (v > peak / 12 ? `<rect x="${i % GX}" y="${Math.floor(i / GX)}" width="1.03" height="1.03" opacity="${Math.sqrt(v / peak).toFixed(2)}"/>` : "")).join("")}</svg>`;
+}
+export const marks = (p) => (p ? badge(p.team) + mini(p) : "");
+
 // "Same stats" twins: one line of numbers per game, for example "26.5 PTS, 3.0 REB". The last number of a line is FG%.
 export const statLine = (v, meta) => v.map((x, i) => (x === null ? "" : `${x.toFixed(1)} ${meta.stat_names[i]}`)).filter(Boolean).join(", ");
 // The note under a "Same stats" list. none = the list is empty, old = the card is a past season.
@@ -81,7 +102,7 @@ export const statNote = (meta, none, old) => `${none ? (old ? "The stats list is
 export function createdHtml(p, players) {
   const c = p.created;
   if (!c) return "";
-  const like = c.twins.map((t) => players.find((q) => q.id === t.id)).filter(Boolean).map((q) => `<a href="#/players?p=${q.id}">${esc(q.name)}</a>`).join(", ");
+  const like = c.twins.map((t) => players.find((q) => q.id === t.id)).filter(Boolean).map((q) => `${badge(q.team)}<a href="#/players?p=${q.id}">${esc(q.name)}</a>`).join(", ");
   return `<p>Where his teammates scored off his passes for the ${esc(c.team)} in ${span(c.season)}: ${c.n} assisted shots.${like ? ` Passers who set up the most similar shots that season: ${like}.` : ""}</p>
     <div class="setup-map">${courtSvg({ attempts_map: c.map }, null, null, `the shots ${p.name} set up`, true).replace('<div class="tip" id="spot" hidden></div>', "")}</div>
     <p class="small">Darker = more of the shots he set up. The model reads this map as it reads a shot map. The map depends on his teammates, so it shows only while he is on the same team.</p>`;

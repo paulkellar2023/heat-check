@@ -2,8 +2,8 @@
 // and get the NBA players whose game has the same shape. Everything stays in this browser.
 // The match uses the five shot zones, the play-style numbers, rebounds, the drawing and two defense answers. It does not use the network:
 // spike15 showed that a direct comparison finds a player from a drawing far more often than the network does.
-import { esc } from "./app.js?v=1225-1625";
-import { GX, GY, NX, coarse, courtSvg } from "./shared.js?v=1225-1625";
+import { esc } from "./app.js?v=1225-1634";
+import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1634";
 
 const ASK = ["Shots at the rim", "Floaters and short shots", "Midrange jumpers", "Corner threes", "Threes from the top and the wings"];
 // the play-style numbers of the data file, as questions and as card text
@@ -129,12 +129,12 @@ export function renderBuild(root, { players, meta }) {
   function faces(m, still) {
     const shown = S.name.trim() || "Your name here", twin = m.list[0].p, tier = S.mode === "hoop" ? TIERS.find(([top]) => S.rank <= top)[1] : "Rookie card";
     const streak = S.mode !== "hoop" ? "" : S.streak <= 35 ? "Streaky" : S.streak >= 65 ? "Steady" : "";
-    const who = (t) => (still ? esc(t.p.name) : `<a href="#/players?p=${t.p.id}">${esc(t.p.name)}</a>`);
+    const who = (t) => marks(t.p) + (still ? `<a>${esc(t.p.name)}</a>` : `<a href="#/players?p=${t.p.id}">${esc(t.p.name)}</a>`);
     const front = `<div class="face front">
         <div class="band"><span>Heat Check</span><span>Rec league edition</span></div>
         ${S.pic ? `<img class="art photo" src="${S.pic}" alt="">` : `<div class="art photo"><span>${esc(shown.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</span></div>`}
         <div class="ribbon">${esc(m.tag)}</div>
-        <div class="strip"><div><b>${esc(tier)}</b>tier</div>${streak ? `<div><b>${streak}</b>shooter</div>` : ""}<div><b>${esc(twin.name)}</b>closest NBA player</div></div>
+        <div class="strip"><div><b>${esc(tier)}</b>tier</div>${streak ? `<div><b>${streak}</b>shooter</div>` : ""}<div><b>${esc(twin.name)}</b>${badge(twin.team)}closest NBA player</div></div>
         <div class="plate"><div class="pname">${esc(shown)}</div><div class="pteam">${esc(m.note)}</div></div>
       </div>`;
     const back = `<div class="face back">

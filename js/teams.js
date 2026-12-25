@@ -1,7 +1,7 @@
 // Teams screen: where one team shoots, its shot choice and shot making against the league, its players on the map, and its mix of player profiles.
 // With a second team picked, each figure compares the two teams. The second team can be a past NBA champion (regular-season shots).
-import { esc } from "./app.js?v=1225-1625";
-import { mix, fold, short, signed, span, ZONE_NAME, courtSvg, courtHover, axesSvg, middle } from "./shared.js?v=1225-1625";
+import { esc } from "./app.js?v=1225-1634";
+import { mix, fold, short, signed, span, ZONE_NAME, courtSvg, courtHover, axesSvg, middle, badge, mini, marks } from "./shared.js?v=1225-1634";
 
 const W = 800, H = 480, PAD = 30, WORTH = [1, 1, 1, 1.5, 1.5];
 const TAGS = ["Rim-first", "Short-range scorer", "Midrange scorer", "Corner spacer", "Above-the-break shooter", "Mixed diet"];
@@ -109,7 +109,7 @@ export async function renderTeams(root, { players, meta, byId }, params) {
   const all = teams.map(mixOf), lgShots = sum(all.map((m) => sum(Object.values(m))));
   const part = (q, g) => 100 * (mixOf(q)[g] || 0) / sum(Object.values(mixOf(q)));
   const who = (q, g) => (old(q) ? q.roster.filter((r) => r.tag === g).slice(0, 3).map((r) => `<a href="#/players?p=${r.id}&s=${q.season}">${esc(r.name)}</a>`)
-    : q.roster.filter(([id]) => tagOf(id) === g).slice(0, 3).map(([id]) => `<a href="#/players?p=${id}">${esc(byId.get(id).name)}</a>`)).join(", ");
+    : q.roster.filter(([id]) => tagOf(id) === g).slice(0, 3).map(([id]) => `${mini(byId.get(id))}<a href="#/players?p=${id}">${esc(byId.get(id).name)}</a>`)).join(", ");
   const bars = TAGS.map((g) => ({ g, a: part(t, g), b: o ? part(o, g) : null, lg: 100 * sum(all.map((m) => m[g] || 0)) / lgShots }));
   const top = Math.max(40, ...bars.map((b) => Math.max(b.a, b.b || 0, b.lg)));
   const gaps = [...bars].sort((p, q) => (q.a - (o ? q.b : q.lg)) - (p.a - (o ? p.b : p.lg))), more = gaps[0], less = gaps[gaps.length - 1];
@@ -130,7 +130,7 @@ export async function renderTeams(root, { players, meta, byId }, params) {
         <p class="small" style="margin-top:8px">Darker = more shots. Each label is the team's eFG against the league in that zone, in points: <b class="up">+ above</b>, <b class="down">- below</b>, white = close to the league. eFG% = field goal % with extra credit for threes. Each square is 5 feet. Point at a square for its numbers.</p>
       </div>
       <div class="side">
-        <h2 class="title">${esc(t.name)}${o ? ` and ${esc(full(o))}` : ""}</h2>
+        <h2 class="title">${badge(t.name)}${esc(t.name)}${o ? ` and ${badge(o.name)}${esc(full(o))}` : ""}</h2>
         <p>${[t, o].filter(Boolean).map((q) => `${o ? `${esc(nick(q))}: ` : ""}${q.fga} shots in ${old(q) ? `the ${span(q.season)} regular season` : when}, eFG ${q.eff.efg.toFixed(1)}%`).join(". ")}. League eFG ${cross ? `${lgAll.toFixed(1)}% now, ${o.league.efg.toFixed(1)}% in ${span(o.season)}` : `${lgAll.toFixed(1)}%`}.</p>
         <div class="label" style="margin:16px 0 8px">Fig. 2 / Shot choice and shot making, in points per 100 shots</div>
         ${ladder(t, A)}${o ? ladder(o, B) : ""}
@@ -186,11 +186,11 @@ export async function renderTeams(root, { players, meta, byId }, params) {
       <div class="strip">
         <div><b>${score === null ? "none" : score}</b>${score === null ? (needKind === "weak" ? "This team has no zone under the league" : "This team has no zone it uses less than the league") : `Complement score, 0 to 100<small>${needKind === "weak" ? `100 = all his shots come from the team's weakest zone (${zone(target)})` : `100 = all his shots come from the zone the team uses least against the league (${zone(target)})`}</small>`}</div>
         <div><b>${(2 * e0).toFixed(1)} to ${(2 * e1).toFixed(1)}</b>Team points per 100 shots<small>${chip(2 * (x1 - x0))} shot choice, ${chip(2 * ((e1 - x1) - (e0 - x0)))} shot making</small></div>
-        <div><b>${tagNow ? `${Math.round(tagNow.a)}% to ${Math.round((1 - w) * tagNow.a + w * 100)}%` : esc(p.tags[0])}</b>Team shots from ${esc(p.tags[0].toLowerCase())} players<small>${esc(p.name)} is a ${esc(p.tags[0].toLowerCase())} player</small></div>
+        <div><b>${tagNow ? `${Math.round(tagNow.a)}% to ${Math.round((1 - w) * tagNow.a + w * 100)}%` : esc(p.tags[0])}</b>Team shots from ${esc(p.tags[0].toLowerCase())} players<small>${marks(p)}${esc(p.name)} is a ${esc(p.tags[0].toLowerCase())} player</small></div>
       </div>
       <table class="eff"><tr><th>Zone</th><th>His shots</th><th>Team share now</th><th>With him</th><th>Team eFG now</th><th>With him</th></tr>
         ${meta.zones.map((z, k) => `<tr><td>${ZONE_NAME[z]}</td><td>${Math.round(ps[k] * 100)}%</td><td>${Math.round(share[k] * 100)}%</td><td>${Math.round(after[k] * 100)}%</td><td>${e[k].toFixed(1)}%</td><td>${(pts[k] / after[k]).toFixed(1)}%</td></tr>`).join("")}</table>
-      <p class="small">Most of his shots: ${zone(his)} (${Math.round(ps[his] * 100)}%). ${mate ? `The ${esc(nick(t))} player who shoots most like him: <a href="#/players?p=${mate.p.id}">${esc(mate.p.name)}</a>. ` : ""}With him, the team as a whole moves a little ${way}.</p>
+      <p class="small">Most of his shots: ${zone(his)} (${Math.round(ps[his] * 100)}%). ${mate ? `The ${esc(nick(t))} player who shoots most like him: ${mini(mate.p)}<a href="#/players?p=${mate.p.id}">${esc(mate.p.name)}</a>. ` : ""}With him, the team as a whole moves a little ${way}.</p>
       <p class="small">How this is worked out: he takes ${role}% of the team's shots from his own spots, and the other players share the rest as they do now. Players who changed team in past seasons shifted their shot spots about 20% more than players who stayed, and kept about half of their shot-making edge. So this view counts ${Math.round(CARRY * 100)}% of his edge.</p>`;
   }
 
