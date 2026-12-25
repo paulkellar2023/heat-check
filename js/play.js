@@ -1,6 +1,6 @@
 // Play screen: guess the player from his shot map, and watch where the league shot, season by season.
-import { esc } from "./app.js?v=1225-1901";
-import { span, courtSvg, courtHover, COURT_NOTE, marks, signed, ZONE_NAME } from "./shared.js?v=1225-1901";
+import { esc } from "./app.js?v=1225-1915";
+import { span, courtSvg, courtHover, COURT_NOTE, marks, signed, ZONE_NAME } from "./shared.js?v=1225-1915";
 
 const ROUNDS = 5;
 let timer = null;

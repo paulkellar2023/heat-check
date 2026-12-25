@@ -72,6 +72,12 @@ h1, h2, h3, p { margin: 0; }
 .has-sel .dot { opacity: .28; }
 .has-sel .dot.twin, .has-sel .dot.sel { opacity: 1; stroke-width: 2; stroke-dasharray: none; transform: scale(1.5); }
 .has-sel .dot.sel { transform: scale(2); stroke-width: 2.5; }
+.filtered .dot { opacity: .08; pointer-events: none; }
+.filtered .dot.in { opacity: 1; pointer-events: auto; }
+.filtered .dot.sel, .filtered .dot.twin { pointer-events: auto; }
+.group { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 8px 0 2px; }
+.group:empty { display: none; }
+.group button { padding: 0; border: 0; background: none; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .link { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
 .tag-text { font: 700 15px var(--body); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; pointer-events: none; }
 .tag-text.sel { font: 400 18px var(--display); }

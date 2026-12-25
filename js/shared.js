@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-1901";
+import { esc } from "./app.js?v=1225-1915";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.

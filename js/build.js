@@ -2,14 +2,16 @@
 // and get the NBA players whose game has the same shape. Everything stays in this browser.
 // The match uses the five shot zones, the play-style numbers, rebounds, the drawing and two defense answers. It does not use the network:
 // spike15 showed that a direct comparison finds a player from a drawing far more often than the network does.
-import { esc } from "./app.js?v=1225-1901";
-import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1901";
+import { esc } from "./app.js?v=1225-1915";
+import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1915";
 
 const ASK = ["Shots at the rim", "Floaters and short shots", "Midrange jumpers", "Corner threes", "Threes from the top and the wings"];
 // the play-style numbers of the data file, as questions and as card text
 const HOW = { drives: ["Drives to the rim", "attacks off the drive"], "pull-ups and step-backs": ["Pull-ups and step-backs", "creates his own shot off the dribble"], floaters: ["Floaters", "lives on the floater"],
   "cuts, lobs and putbacks": ["Cuts, lobs and putbacks", "finishes what teammates set up"], "post moves": ["Post-ups: hooks and turnaround shots", "works from the post"],
   "shots off a pass": ["Shots off a pass: catch and shoot", "scores off the pass"], passing: ["Passing: setting up teammates", "sets up teammates"], "free throws": ["Getting to the free-throw line", "gets to the line"], rebounding: ["Rebounding", "crashes the boards"] };
+// the role names of the weekly build (ROLE in build_now.py). Rebounding has no role.
+const ROLE = { drives: "Driver", "pull-ups and step-backs": "Shot creator", floaters: "Floater specialist", "cuts, lobs and putbacks": "Cutter and lob finisher", "post moves": "Post scorer", "shots off a pass": "Off-the-pass scorer", passing: "Pass-first playmaker", "free throws": "Foul drawer" };
 // defense: the position he guards most, and how much his opponents usually score. Offense counts three quarters of the match, defense one quarter.
 const GUARD = ["guards", "forwards", "centers"], DEF_PART = .25;
 const TAGS = ["Rim-first", "Short-range scorer", "Midrange scorer", "Corner spacer", "Above-the-break shooter"];
@@ -66,8 +68,10 @@ export function renderBuild(root, { players, meta }) {
     const mid = raw.reduce((x, y) => x + y, 0) / raw.length, wide = Math.sqrt(raw.reduce((x, y) => x + (y - mid) ** 2, 0) / raw.length);
     const list = pool.map((p, i) => ({ p, sim: Math.min(1, mid + wide * zk[i]), key: key[i] })).sort((x, y) => y.key - x.key).slice(0, 5);
     const z = zs(zone), best = z.indexOf(Math.max(...z)), worst = z.indexOf(Math.min(...z));
+    // your role: the play style you rate highest, if it is clearly above your other play-style ratings (1 standard deviation, the same rule as for the shot tag)
+    const jobs = hoop ? ways.filter((w) => ROLE[w.name]) : [], zj = jobs.length ? zs(jobs.map((w) => S.h[w.i])) : [], job = zj.indexOf(Math.max(...zj));
     const second = how.length && useSliders ? HOW[ways[how.indexOf(Math.max(...how))].name][1] : LO[worst];
-    return { list, tag: z[best] >= 1 ? TAGS[best] : "Mixed diet", note: `${cap(HI[best])}. ${cap(second)}.`, useDef, by: (both ? "your sliders and your drawing, half each" : useDraw ? "your drawing" : "your sliders") + (useDef ? ", and your defense answers for one quarter" : "") };
+    return { list, role: jobs.length && zj[job] >= 1 ? ROLE[jobs[job].name] : null, tag: z[best] >= 1 ? TAGS[best] : "Mixed diet", note: `${cap(HI[best])}. ${cap(second)}.`, useDef, by: (both ? "your sliders and your drawing, half each" : useDraw ? "your drawing" : "your sliders") + (useDef ? ", and your defense answers for one quarter" : "") };
   }
 
   root.innerHTML = `
@@ -103,7 +107,8 @@ export function renderBuild(root, { players, meta }) {
         <p class="small" style="margin-top:8px">Use the sliders, the drawing, or both. With both, each counts half.</p>
         <div class="label" style="margin:10px 0 6px">Where your shots come from, 1 to 100</div>
         ${ASK.map((q, i) => row(q, S.v[i], "v", i)).join("")}
-        ${ways.length ? `<div class="label" style="margin:16px 0 6px">How you play, 1 to 100</div>${ways.map((w) => row(HOW[w.name][0], S.h[w.i], "h", w.i)).join("")}` : ""}
+        ${ways.length ? `<div class="label" style="margin:16px 0 6px">How you play, 1 to 100</div>${ways.map((w) => row(HOW[w.name][0], S.h[w.i], "h", w.i)).join("")}
+        <p class="small" style="margin-top:6px">Rate one of these clearly above the others and your card gets a role, for example "Driver". Rebounding gives no role.</p>` : ""}
         <div class="label" style="margin:16px 0 6px">Draw where you shoot</div>
         <p class="small">Click a square to put shots there. Click again for more. A fourth click clears it. The basket is at the top.</p>
         ${court}
@@ -133,7 +138,7 @@ export function renderBuild(root, { players, meta }) {
     const front = `<div class="face front">
         <div class="band"><span>Heat Check</span><span>Rec league edition</span></div>
         ${S.pic ? `<img class="art photo" src="${S.pic}" alt="">` : `<div class="art photo"><span>${esc(shown.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</span></div>`}
-        <div class="ribbon">${esc(m.tag)}</div>
+        <div class="ribbons"><div class="ribbon">${esc(m.tag)}</div>${m.role ? `<div class="ribbon role">${esc(m.role)}</div>` : ""}</div>
         <div class="strip"><div><b>${esc(tier)}</b>tier</div>${streak ? `<div><b>${streak}</b>shooter</div>` : ""}<div><b>${esc(twin.name)}</b>${badge(twin.team)}closest NBA player</div></div>
         <div class="plate"><div class="pname">${esc(shown)}</div><div class="pteam">${esc(m.note)}</div></div>
       </div>`;

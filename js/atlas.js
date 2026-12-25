@@ -1,10 +1,10 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-1901";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks, noteHtml } from "./shared.js?v=1225-1901";
+import { esc } from "./app.js?v=1225-1915";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks, noteHtml } from "./shared.js?v=1225-1915";
 
 const W = 800, H = 600, PAD = 34;
-let kind = "dna", among = "now", scope = "now";
+let kind = "dna", among = "now", scope = "now", team = "", job = "";
 
 export function renderAtlas(root, { players, meta, byId, notes }, params) {
   const xs = players.map((p) => p.x), ys = players.map((p) => p.y);
@@ -22,6 +22,11 @@ export function renderAtlas(root, { players, meta, byId, notes }, params) {
   const part = (meta.atlas_explained || []).map((v) => Math.round(v * 100));
   const share = part.length ? ` The left-to-right line alone explains ${part[0]}% of the difference between players in where they shoot${part[0] >= 62 && part[0] <= 71 ? " (about two thirds)" : ""}. The up-and-down line adds ${part[1]}%.` : "";
   const changed = players.filter((p) => p.drift && p.drift.notable).sort((a, b) => b.drift.move - a.drift.move);
+  // the team and role filter above the map
+  const teamNames = [...new Set(players.map((p) => p.team).filter(Boolean))].sort(), jobs = [...new Set(players.map((p) => p.role).filter(Boolean))].sort();
+  if (!teamNames.includes(team)) team = "";
+  if (!jobs.includes(job)) job = "";
+  const pickList = (id, label, all, list, now) => `<select id="${id}" aria-label="${label}"><option value="">${all}</option>${list.map((v) => `<option${v === now ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>`;
   const isPast = (p) => p.season !== undefined;
   const title = (p) => isPast(p) ? `${p.name}, ${span(p.season)}` : p.name;
   const league = (p) => isPast(p) ? past.seasons[p.season] : meta;
@@ -33,6 +38,7 @@ export function renderAtlas(root, { players, meta, byId, notes }, params) {
       <div class="find">
         <input id="find" type="search" list="names" placeholder="Find a player" aria-label="Find a player" autocomplete="off">
         <datalist id="names"></datalist>
+        ${pickList("fteam", "Show one team on the map", "All teams", teamNames, team)}${jobs.length ? pickList("fjob", "Show one role on the map", "All roles", jobs, job) : ""}
         ${old ? `<div class="switch" id="scope"><button data-scope="now">Current players</button><button data-scope="all">All seasons since ${span(old[0])}</button></div>` : ""}
       </div>
       <div class="key"><span><i></i>${meta.min_attempts}+ shots</span>${has("own") ? `<span><i class="ring"></i>few shots so far, blended with ${last}</span>` : ""}${has("position") ? `<span><i class="open"></i>early card</span>` : ""}<span><i class="past"></i>a past season</span></div>
@@ -50,6 +56,7 @@ export function renderAtlas(root, { players, meta, byId, notes }, params) {
         </div>
       </div>
       <div class="x-name"><span>&larr; JUMP SHOOTERS</span><span>THE BIGGEST DIFFERENCE BETWEEN PLAYERS</span><span>RIM FINISHERS &rarr;</span></div>
+      <div class="group" id="group" aria-live="polite"></div>
       <p class="small">Players who shoot from the same places sit close together.${share} Dashed lines: the middle player in each direction. Pick a dot or search a name. The lines go to the five players who shoot most like him.</p>
       <div class="profile" id="profile" aria-live="polite"></div>
       <div class="fig2">
@@ -150,6 +157,20 @@ export function renderAtlas(root, { players, meta, byId, notes }, params) {
     show(p, true);
   }
 
+  // With a team or a role picked, the other dots fade and the players of the group are listed under the map, most shots first.
+  function group() {
+    const on = Boolean(team || job), inn = players.filter((p) => (!team || p.team === team) && (!job || p.role === job)).sort((a, b) => b.fga - a.fga), ids = new Set(inn.map((p) => p.id));
+    root.querySelector("svg").classList.toggle("filtered", on);
+    root.querySelectorAll(".dot").forEach((d) => d.classList.toggle("in", on && ids.has(Number(d.dataset.id))));
+    root.querySelector("#group").innerHTML = !on ? "" : `<b>${esc([team, job].filter(Boolean).join(", "))}: ${inn.length} ${inn.length === 1 ? "player" : "players"}.</b>`
+      + (inn.length ? inn.map((p) => `<button data-id="${p.id}">${esc(p.name)}</button>`).join("") : " No player on the map is in both groups.");
+  }
+  root.querySelector(".find").addEventListener("change", (e) => {
+    if (e.target.id === "fteam") team = e.target.value;
+    else if (e.target.id === "fjob") job = e.target.value;
+    else return;
+    group();
+  });
   root.querySelector("#dots").addEventListener("click", (e) => e.target.dataset.id && pick(e.target.dataset.id));
   root.querySelector("#dots").addEventListener("mouseover", (e) => {
     const p = byId.get(Number(e.target.dataset.id));
@@ -190,6 +211,7 @@ export function renderAtlas(root, { players, meta, byId, notes }, params) {
   });
 
   fill();
+  group();
   if (isPast(current) || among === "past" || scope === "all") { among = "now"; scope = "now"; fill(); }        // a new visit starts with current players
   const first = byId.get(Number(params.get("p")));
   if (params.get("s")) { show(top, false); pickPast(params.get("p"), params.get("s")); }
