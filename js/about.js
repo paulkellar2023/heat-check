@@ -1,5 +1,5 @@
 // About screen: how it works, the test results, what each screen does, the ideas that failed their test, and the limits.
-export function renderAbout(root, { meta }) {
+export function renderAbout(root, { meta, notes }) {
   const span = (y) => `${y}-${String(y + 1).slice(2)}`, season = span(meta.season);
   const bar = ([t, v], i) => `<div class="result${i ? "" : " lead"}"><span>${t}</span><div><i style="width:${v}%"></i></div><b>${v}%</b></div>`;
   root.innerHTML = `<div class="about">
@@ -62,10 +62,10 @@ export function renderAbout(root, { meta }) {
     <p style="margin-top:10px">The role on a card (for example "Driver") is the number where the player stands highest among all players. He gets a role only if he is in the top fifth for that number and has 200 shots or more this season. About 85% of those players have a role, so read it as "what he does most, compared with other players". Test: of the players with a role from odd games, 92% were still in the top third for that number in even games (rule: 85%). 62% had exactly the same role, because many players are high in two numbers.</p>
     <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
   </section>
-  <section>
+  ${Object.keys(notes).length ? `<section>
     <h2>Notes written by a language model</h2>
     <p>Some profiles start with a two-sentence note. A language model writes it in the weekly build. It gets only numbers that are on that player's page (his team, shot name, role, most-used zone, play style, eFG% and points, rebounds and assists per game) and it is told to add nothing else. It is not part of the shot model and it does not change any number or twin on this site. A note can still be wrong, so each one is marked.</p>
-  </section>
+  </section>` : ""}
   <section>
     <h2>Same stats</h2>
     <p>The Players screen has a third twin list that uses no shot map and no model: the players whose numbers per game are most alike. It is there to compare with the model's list, because the two answer different questions. A Shot DNA twin shoots from the same places. A stats twin scores, rebounds and passes at the same rate.</p>
