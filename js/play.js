@@ -1,6 +1,6 @@
 // Play screen: guess the player from his shot map, and watch where the league shot, season by season.
-import { esc } from "./app.js?v=1225-1649";
-import { span, courtSvg, courtHover, COURT_NOTE, marks } from "./shared.js?v=1225-1649";
+import { esc } from "./app.js?v=1225-1702";
+import { span, courtSvg, courtHover, COURT_NOTE, marks, signed, ZONE_NAME } from "./shared.js?v=1225-1702";
 
 const ROUNDS = 5;
 let timer = null;
@@ -10,7 +10,18 @@ export function renderPlay(root, { players, meta, byId }) {
   timer = null;
   const pool = players.filter((p) => p.card !== "position" && p.fga >= 150 && p.spot_twins.filter((t) => byId.has(t.id)).length >= 3);
   let round = 0, score = 0, answer, options, picked = null, used = new Set();
-  root.innerHTML = `<section class="play"><div id="guess"></div><div id="lapse"><p class="small">Loading the seasons...</p></div></section>`;
+  // League fact (spike16): where the shots move late in games. The same test for single players failed, so this is a league fact only.
+  function lateHtml() {
+    const l = meta.late;
+    if (!l) return "";
+    const k = l.q4.indexOf(Math.max(...l.q4)), zone = ZONE_NAME[meta.zones[k]].toLowerCase();
+    return `<div class="late"><div class="label">League fact / late in games</div>
+      <p>Late in games the league takes more ${zone}s. In the fourth quarter and overtime they are ${l.q4[k].toFixed(1)} points more of all shots than in the first three quarters. In the last 5 minutes they are ${l.last5[k].toFixed(1)} points more than in the rest of the game.</p>
+      <table class="eff"><tr><th>Zone</th><th>4th quarter and overtime</th><th>Last 5 minutes</th></tr>
+        ${meta.zones.map((z, i) => `<tr><td>${ZONE_NAME[z]}</td><td>${signed(l.q4[i])}</td><td>${signed(l.last5[i])}</td></tr>`).join("")}</table>
+      <p class="small">Each number: that zone's share of all shots late in games, minus its share in the other shots, in points. Seasons ${span(l.seasons[0])} to ${span(l.seasons[1])}. This is true for the league as a whole. A single player has too few late shots in one season to show a habit of his own.</p></div>`;
+  }
+  root.innerHTML = `<section class="play"><div id="guess"></div><div id="lapse"><p class="small">Loading the seasons...</p></div>${lateHtml()}</section>`;
 
   function deal() {
     const left = pool.filter((p) => !used.has(p.id));

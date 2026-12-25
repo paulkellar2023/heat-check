@@ -195,6 +195,14 @@ details summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6
 .tbadge { display: inline-block; min-width: 36px; padding: 1px 4px; margin-right: 6px; border: 2px solid; border-radius: 999px; font: 700 11px/1.35 var(--body); letter-spacing: .04em; text-align: center; text-decoration: none; text-transform: none; vertical-align: middle; cursor: default; flex: none; }
 .twins .tbadge { margin-right: 0; }
 .twins li { flex-wrap: wrap; }
+.twins b.lab { flex: 0 0 34%; }
+.late { flex: 1 1 100%; max-width: 760px; }
+.compare { display: flex; flex-direction: column; gap: 22px; }
+.compare-row { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
+.compare .card-col { flex: 0 1 320px; align-items: stretch; }
+.compare .tcard { aspect-ratio: 5 / 8.9; } .compare .tcard.two { aspect-ratio: 5 / 10; } .compare .card-col > a { align-self: center; font-weight: 700; }
+.compare .vs { flex: 1 1 260px; max-width: 400px; padding-top: 56px; }
+.compare table.side { max-width: 760px; } .compare table.side th:first-child, .compare table.side td:first-child { text-align: left; }
 .twins em, .statline { font-style: normal; font-size: 14px; }
 .statline { margin-bottom: 8px; }
 .twins em { flex: 0 0 100%; margin: -4px 0 4px; opacity: .8; }
@@ -216,6 +224,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); min-height: 32px; }
   .tagline { font-size: 20px; }
   .mast-side { text-align: left; } #nav { justify-content: flex-start; }
   .x-name span:nth-child(2), .y-name span { display: none; }
+  .tcard { aspect-ratio: 5 / 8.7; } .tcard.two { aspect-ratio: 5 / 9.5; }
   .y-name div { font-size: 9px; letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .dot, .track b, .twins .meter i, .face, .pill { transition: none; animation: none; } }

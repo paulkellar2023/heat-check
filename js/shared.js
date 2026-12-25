@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-1649";
+import { esc } from "./app.js?v=1225-1702";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -70,6 +70,18 @@ export function styleHtml(p, meta) {
 
 // The chips under the profile name: the role first (teal), then the other shot tags.
 export const chips = (p, more, meta) => (p.role || more.length ? `<div class="chips">${p.role ? `<span class="role" title="Role: the play-style number where he stands highest, if he is in the top fifth of players. A player needs ${meta.role_min} shots this season.">Role: ${esc(p.role)}</span>` : ""}${more.map((t) => `<span title="A tag means that zone's share of his shots is in the top fifth of the league.">${esc(t)}</span>`).join("")}</div>` : "");
+
+// The front of a player's trading card. when = the season label, tone = the color of the card.
+export function frontHtml(p, lg, meta, when, tone) {
+  const names = [...(p.three_and_d ? ["3 and D"] : []), ...p.tags], e = p.eff && p.eff.efg !== null ? p.eff : null;
+  return `<div class="face front" style="--tone:${tone}">
+        <div class="band"><span>Heat Check</span><span>${when}</span></div>
+        <div class="art">${courtSvg(p, lg, meta, p.name)}</div>
+        <div class="ribbons"><div class="ribbon">${esc(names[0])}</div>${p.role ? `<div class="ribbon role">${esc(p.role)}</div>` : ""}</div>
+        <div class="strip"><div><b>${p.fga}</b>shots</div>${e ? `<div><b>${e.efg.toFixed(1)}</b>eFG%</div><div><b>${signed(e.efg - e.xefg)}</b>vs. an average shooter</div>` : ""}</div>
+        <div class="plate"><div class="pname">${esc(p.name)}</div><div class="pteam">${badge(p.team)}${esc(p.team || "")}</div></div>
+      </div>`;
+}
 
 // A drawn mark next to a name: the team's three-letter code in two of its colors. A plain label, not a logo. Key = the last word of the team name.
 const TEAMS = { Hawks: ["ATL", "#C8102E", "#FDB927"], Celtics: ["BOS", "#007A33", "#BA9653"], Nets: ["BKN", "#000000", "#FFFFFF"], Hornets: ["CHA", "#1D1160", "#00788C"], Bulls: ["CHI", "#CE1141", "#000000"],
@@ -149,7 +161,9 @@ export function courtSvg(p, lg, meta, label, plain, sure) {
   const cells = map.map((v, i) => v > peak / 400 ? `<rect data-i="${i}" x="${i % GX * side}" y="${Math.floor(i / GX) * side}" width="${side + .02}" height="${side + .02}" fill="#1B1F3B" opacity="${(.75 * Math.sqrt(v / peak)).toFixed(2)}"/>` : "").join("");
   const badges = !e ? "" : meta.zones.map((z, k) => {
     if (e.zone_att[k] < 20) return "";
-    const d = e.zone_efg[k] - lg.league_zone_efg[k], cls = sure && !sure[k] ? "even" : d >= 1 ? "up" : d <= -1 ? "down" : "even";
+    const d = e.zone_efg[k] - lg.league_zone_efg[k], w = z.endsWith("3") ? 1.5 : 1, hit = e.zone_efg[k] / 100 / w;
+    const clear = sure ? sure[k] : Math.abs(d) >= 2 * 100 * w * Math.sqrt(hit * (1 - hit) / e.zone_att[k]);       // beyond 2 standard errors of his make rate there
+    const cls = !clear ? "even" : d >= 1 ? "up" : d <= -1 ? "down" : "even";
     return SPOTS[z].map(([x, y]) => `<g class="badge ${cls}"><rect x="${x - 1.9}" y="${y - .85}" width="3.8" height="1.7" rx=".85"/><text x="${x}" y="${y + .42}">${signed(d)}</text></g>`).join("");
   }).join("");
   return `<div class="court-wrap"><svg class="court" viewBox="0 0 ${NX} ${NY}" role="img" aria-label="Shot map${label ? " of " + esc(label) : ""}.">${cells}
@@ -181,7 +195,7 @@ export function effHtml(p, lg, meta) {
 }
 
 
-export const COURT_NOTE = `<p class="small">Darker = more shots. Each label is his eFG% against the league in that zone, in points: <b class="up">+ above</b>, <b class="down">- below</b>. eFG% = field goal % with extra credit for threes. Each square is 5 feet. Point at a square for its numbers.</p>`;
+export const COURT_NOTE = `<p class="small">Darker = more shots. Each label is his eFG% against the league in that zone, in points: <b class="up">+ above</b>, <b class="down">- below</b>. A white label means the gap is small enough to be luck. eFG% = field goal % with extra credit for threes. Each square is 5 feet. Point at a square for its numbers.</p>`;
 
 // Shows the numbers of one court cell when the pointer is over it. "get" returns the card and its league numbers.
 export function courtHover(box, get) {

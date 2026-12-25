@@ -1,15 +1,16 @@
 // Heat Check. Shell: loads the data files, draws the header, and switches screens by URL hash.
-import { renderAtlas } from "./atlas.js?v=1225-1649";
-import { renderAbout } from "./about.js?v=1225-1649";
-import { renderPlayers } from "./players.js?v=1225-1649";
-import { renderPlay } from "./play.js?v=1225-1649";
-import { renderTeams } from "./teams.js?v=1225-1649";
-import { renderBuild } from "./build.js?v=1225-1649";
+import { renderAtlas } from "./atlas.js?v=1225-1702";
+import { renderAbout } from "./about.js?v=1225-1702";
+import { renderPlayers } from "./players.js?v=1225-1702";
+import { renderCompare } from "./compare.js?v=1225-1702";
+import { renderPlay } from "./play.js?v=1225-1702";
+import { renderTeams } from "./teams.js?v=1225-1702";
+import { renderBuild } from "./build.js?v=1225-1702";
 
-const SCREENS = [["atlas", "Atlas"], ["players", "Players"], ["teams", "Teams"], ["build", "Build your card"], ["play", "Play"], ["about", "About"]];
+const SCREENS = [["atlas", "Atlas"], ["players", "Players"], ["compare", "Compare"], ["teams", "Teams"], ["build", "Build your card"], ["play", "Play"], ["about", "About"]];
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
-const SITE = "1225-1649";                                                         // the version of the site files, set when the zip is made
+const SITE = "1225-1702";                                                         // the version of the site files, set when the zip is made
 let data;
 
 function route() {
@@ -27,6 +28,7 @@ function draw() {
   if (name === "atlas") renderAtlas($("screen"), data, params);
   else if (name === "about") renderAbout($("screen"), data);
   else if (name === "players") renderPlayers($("screen"), data, params);
+  else if (name === "compare") renderCompare($("screen"), data, params);
   else if (name === "play") renderPlay($("screen"), data);
   else if (name === "teams") renderTeams($("screen"), data, params);
   else if (name === "build") renderBuild($("screen"), data);

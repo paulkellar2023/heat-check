@@ -2,8 +2,8 @@
 // and get the NBA players whose game has the same shape. Everything stays in this browser.
 // The match uses the five shot zones, the play-style numbers, rebounds, the drawing and two defense answers. It does not use the network:
 // spike15 showed that a direct comparison finds a player from a drawing far more often than the network does.
-import { esc } from "./app.js?v=1225-1649";
-import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1649";
+import { esc } from "./app.js?v=1225-1702";
+import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1702";
 
 const ASK = ["Shots at the rim", "Floaters and short shots", "Midrange jumpers", "Corner threes", "Threes from the top and the wings"];
 // the play-style numbers of the data file, as questions and as card text
@@ -16,7 +16,7 @@ const TAGS = ["Rim-first", "Short-range scorer", "Midrange scorer", "Corner spac
 const HI = ["lives at the rim", "wins with floaters and short shots", "hunts the midrange jumper", "camps in the corner", "fires from the top of the arc"];
 const LO = ["stays out of the paint", "skips the floater", "skips the midrange", "leaves the corners empty", "rarely shoots from the top"];
 // ten questions for people who do not play. Each one feeds one shot zone. The link from life to basketball is invented.
-const LIFE = [["I take the direct route, even through a crowd.", 0], ["I order the classic that nobody orders now.", 2], ["I find my spot and wait for my moment.", 3], ["I take the big swing from far away.", 4],
+const LIFE = [["I take the direct route, even through a crowd.", 0], ["I stick with the old way of doing things, even when there is a newer way.", 2], ["I find my spot and wait for my moment.", 3], ["I take the big swing from far away.", 4],
   ["I decide in the moment, with no plan.", 1], ["I will argue until I get the refund.", 0], ["I plan the group trip and book for everyone.", 4], ["I take the hard job nobody else wants.", 2],
   ["Nobody gets the last slice while I am at the table.", 1], ["I see what people will do before they do it.", 3]];
 const TIERS = [[2, "Go-to scorer"], [4, "Starter"], [7, "Rotation player"], [10, "Bench specialist"]];
