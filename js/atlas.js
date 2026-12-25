@@ -1,7 +1,7 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-0321";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml } from "./shared.js?v=1225-0321";
+import { esc } from "./app.js?v=1225-0336";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml } from "./shared.js?v=1225-0336";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";

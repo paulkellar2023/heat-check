@@ -1,15 +1,15 @@
 // Heat Check. Shell: loads the data files, draws the header, and switches screens by URL hash.
-import { renderAtlas } from "./atlas.js?v=1225-0321";
-import { renderAbout } from "./about.js?v=1225-0321";
-import { renderPlayers } from "./players.js?v=1225-0321";
-import { renderPlay } from "./play.js?v=1225-0321";
-import { renderTeams } from "./teams.js?v=1225-0321";
-import { renderBuild } from "./build.js?v=1225-0321";
+import { renderAtlas } from "./atlas.js?v=1225-0336";
+import { renderAbout } from "./about.js?v=1225-0336";
+import { renderPlayers } from "./players.js?v=1225-0336";
+import { renderPlay } from "./play.js?v=1225-0336";
+import { renderTeams } from "./teams.js?v=1225-0336";
+import { renderBuild } from "./build.js?v=1225-0336";
 
 const SCREENS = [["atlas", "Atlas"], ["players", "Players"], ["teams", "Teams"], ["build", "Build your card"], ["play", "Play"], ["about", "About"]];
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
-const SITE = "1225-0321";                                                         // the version of the site files, set when the zip is made
+const SITE = "1225-0336";                                                         // the version of the site files, set when the zip is made
 let data;
 
 function route() {

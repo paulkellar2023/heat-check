@@ -1,6 +1,6 @@
-// About screen: how it works, the test results, and the limits.
+// About screen: how it works, the test results, what each screen does, the ideas that failed their test, and the limits.
 export function renderAbout(root, { meta }) {
-  const season = `${meta.season}-${String(meta.season + 1).slice(2)}`;
+  const span = (y) => `${y}-${String(y + 1).slice(2)}`, season = span(meta.season);
   const bar = ([t, v], i) => `<div class="result${i ? "" : " lead"}"><span>${t}</span><div><i style="width:${v}%"></i></div><b>${v}%</b></div>`;
   root.innerHTML = `<div class="about">
   <section>
@@ -28,20 +28,67 @@ export function renderAbout(root, { meta }) {
     <p class="small" style="margin-top:10px">The network is best inside one season. Across seasons it is about equal to a direct comparison of the maps.</p>
   </section>
   <section>
+    <h2>The rule for every number</h2>
+    <p>A number goes on this site only if it is a habit of the player and not luck. The check: his odd games and his even games must give nearly the same number (an agreement of 0.6 or more, where 1 is perfect). Each rule was fixed before the test was run.</p>
+  </section>
+  <section>
+    <h2>How he plays</h2>
+    <p>These numbers come from the play-by-play of the ${season} season: the type of each shot, the assist in the play text, and the free throws.</p>
+    <ul>
+      <li>From the type of shot: drives, pull-ups and step-backs, floaters, post moves, and cuts, lobs and putbacks as one number.</li>
+      <li>Shots off a pass: the part of his made shots that came with an assist.</li>
+      <li>Passing: his assists for each 100 of his shots. A pass that leads to a missed shot does not count.</li>
+      <li>Free throws: his free throws for each 100 shots.</li>
+    </ul>
+    <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
+  </section>
+  <section>
+    <h2>The Teams screen</h2>
+    <ul>
+      <li>Shot choice and shot making are in points per 100 shots, from field goals only. Free throws are not counted, so a team that draws many fouls looks worse here than it is.</li>
+      <li>A zone number gets a color only when the gap to the league is larger than chance gives for that number of shots.</li>
+      <li>The champions are the regular-season teams of each title winner since 2020-21. Each one is measured against the league of its own season. Its profile mix counts only players with ${meta.min_attempts} or more shots in that season.</li>
+      <li>"Add a player" is a what-if, not a forecast. It takes the player's shots from his own spots. In past seasons, players who changed team moved their shot spots about 20% more than players who stayed, and kept about half of their shot-making edge. The view counts 55% of his edge.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Build your card</h2>
+    <ul>
+      <li>Your sliders are matched to each player's shot zones and to his eight play-style numbers. Only the mix counts, not how high you rate yourself.</li>
+      <li>A drawing is compared with each player's shot map in 5-foot squares. With sliders and a drawing, each counts half.</li>
+      <li>The network does not read your drawing. In a test, it found the right player in its first five for 30% of players, and a direct comparison did much better.</li>
+      <li>Your rank in a pickup game sets the tier on the card. The "streaky or steady" answer is printed on the card and does not change the match.</li>
+      <li>Your photo and your answers stay in your browser.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Ideas that did not pass</h2>
+    <table class="words">
+      <tr><th>Idea</th><th>What the test found</th></tr>
+      <tr><td>Forecast of next season's shot mix</td><td>"No change" was the best forecast. A trend line was 53% worse.</td></tr>
+      <tr><td>Late-game shot profile of a player</td><td>Agreement of 0.32 at most. One season has too few late shots.</td></tr>
+      <tr><td>Matchup score by zone</td><td>Worse than the other team's defense as one number, in 8 of 9 seasons.</td></tr>
+      <tr><td>Streaky and steady shooters</td><td>Agreement of 0.00. Hot and cold nights are what chance gives.</td></tr>
+      <tr><td>Where a defender changes the other team's shots</td><td>Agreement of 0.33 at most. His teammates on the floor decide too much.</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">One league fact did hold: late in games, all teams take more threes from above the break.</p>
+  </section>
+  <section>
     <h2>Limits</h2>
     <ul>
       <li>There are no player types in the data. Players form one continuum, so a tag is a rule on shot zones, not a type.</li>
       <li>The network alone made some wrong twins: about 1 in 11 was far away on the shot maps. For that reason it now picks only among the ${meta.pool} players with the most similar maps.</li>
       <li>"Shot DNA" twins and "same spots" twins agree on about 2 of 5 names.</li>
-      <li>The defense profile is from the ${meta.defense_season}-${String(meta.defense_season + 1).slice(2)} matchup data: who a player guarded, and how his opponents scored against their usual level. A player who is kept on weak scorers can look better than he is. For centers the scoring numbers follow the coverage scheme, so they are not shown. "3 and D" means a three-point tag and a place in the top fifth for the scoring level of his opponents.</li>
-      <li>Shot-type labels come from scorekeepers. They differ a little by arena and by season.</li>
-      <li>The cards show the ${season} season, for players who have played in it. A full card needs ${meta.min_attempts} shots. With fewer shots, the map is mixed with the player's last season. A player with no full last season and ${meta.provisional_min} or more shots gets a provisional card, mixed with the average for his position.</li>
-      ${meta.history_seasons ? `<li>"All seasons" adds every full player-season from ${meta.history_seasons[0]}-${String(meta.history_seasons[0] + 1).slice(2)} on. A match across many seasons is weaker: three seasons apart, the network found the same player first in only 29% of cases.</li>` : ""}
+      <li>The defense profile is from the ${span(meta.defense_season)} matchup data: who a player guarded, and how his opponents scored against their usual level. A player who is kept on weak scorers can look better than he is. For centers the scoring numbers follow the coverage scheme, so they are not shown. "3 and D" means a three-point tag and a place in the top fifth for the scoring level of his opponents.</li>
+      <li>Shot-type labels come from scorekeepers. They differ a little by arena and by season. A plain "jump shot" label hides some shots off the dribble.</li>
+      <li>The cards show the ${season} season, for players who have played in it. A full card needs ${meta.min_attempts} shots. With fewer shots, the map is mixed with the player's last season. A player with no full last season and ${meta.provisional_min} or more shots gets an early card, mixed with the average for his position.</li>
+      <li>The play-style numbers were tested for players with many shots. For a player near ${meta.provisional_min} shots they move more from week to week.</li>
+      ${meta.history_seasons ? `<li>"All seasons" adds every full player-season from ${span(meta.history_seasons[0])} on. A match across many seasons is weaker: three seasons apart, the network found the same player first in only 29% of cases.</li>` : ""}
       <li>This season's shots come in whole feet. All seasons are rounded the same way, so they can be compared.</li>
     </ul>
   </section>
   <section>
     <h2>Data</h2>
-    <p>This season's shots and the positions come from ESPN play-by-play and box scores in the <a href="https://github.com/sportsdataverse/sportsdataverse-data">sportsdataverse</a> files. Past seasons and the matchup data come from the public mirror <a href="https://github.com/shufinskiy/nba_data">shufinskiy/nba_data</a> (Apache-2.0). Heat Check is a fan project and is not connected to the NBA or its teams.</p>
+    <p>This season's shots, play-by-play and positions come from ESPN data in the <a href="https://github.com/sportsdataverse/sportsdataverse-data">sportsdataverse</a> files. Past seasons and the matchup data come from the public mirror <a href="https://github.com/shufinskiy/nba_data">shufinskiy/nba_data</a> (Apache-2.0). Heat Check is a fan project and is not connected to the NBA or its teams.</p>
   </section></div>`;
 }

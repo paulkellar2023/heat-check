@@ -145,6 +145,7 @@ details summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6
 .about table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 16px; }
 .about th, .about td { border-bottom: 2px solid var(--ink); padding: 6px 10px 6px 0; text-align: right; }
 .about th:first-child, .about td:first-child { text-align: left; }
+.about table.words th, .about table.words td { text-align: left; vertical-align: top; }
 
 /* players: the trading card */
 .players, .play { display: flex; flex-direction: column; gap: 26px; }
