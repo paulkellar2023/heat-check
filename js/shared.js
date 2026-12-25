@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-0336";
+import { esc } from "./app.js?v=1225-0407";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -63,10 +63,14 @@ export function styleHtml(p, meta) {
   const rows = meta.style.map((name, i) => ({ name, v: p.style.share[i], pct: p.style.pct[i] })).filter((r) => r.v !== null && r.pct !== null);
   const hi = rows.filter((r) => r.pct >= 80).sort((a, b) => b.pct - a.pct).slice(0, 3), lo = rows.filter((r) => r.pct <= 20).sort((a, b) => a.pct - b.pct).slice(0, 2);
   const words = (hi.length ? `More than most players: ${hi.map((r) => r.name).join(", ")}. ` : "") + (lo.length ? `Less than most: ${lo.map((r) => r.name).join(", ")}.` : "") || "He is near the middle of the league in each of these.";
-  return `<p>${esc(words)}</p>
+  const top = p.role ? [...rows].sort((a, b) => b.pct - a.pct)[0] : null;
+  return `${top ? `<p><b>Role: ${esc(p.role)}.</b> Of his play-style numbers, ${esc(top.name)} is where he stands highest: more than ${Math.min(top.pct, 99)}% of players.</p>` : ""}<p>${esc(words)}</p>
     <div class="style-rows">${rows.map((r) => `<div class="zrow"><span>${esc(r.name[0].toUpperCase() + r.name.slice(1))}</span><div class="track"><b style="left:${Math.min(r.pct, 99)}%"></b></div><em>${r.v}${STYLE_UNIT[r.name] || "% of his shots"}</em></div>`).join("")}</div>
     <p class="small">Dot: his place among the players with a card, low to high. These numbers come from the play-by-play. It has no screens and no movement without the ball.</p>`;
 }
+
+// The chips under the profile name: the role first (teal), then the other shot tags.
+export const chips = (p, more, meta) => (p.role || more.length ? `<div class="chips">${p.role ? `<span class="role" title="Role: the play-style number where he stands highest, if he is in the top fifth of players. A player needs ${meta.role_min} shots this season.">Role: ${esc(p.role)}</span>` : ""}${more.map((t) => `<span title="A tag means that zone's share of his shots is in the top fifth of the league.">${esc(t)}</span>`).join("")}</div>` : "");
 
 // Defense in words, from last season's matchup data: who he guarded, and for guards and forwards how well.
 export function defense(p) {

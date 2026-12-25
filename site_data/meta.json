@@ -551,6 +551,7 @@
   "passing",
   "free throws"
  ],
+ "role_min": 200,
  "movement_share_by_season": {
   "2020": 0.52,
   "2021": 0.529,

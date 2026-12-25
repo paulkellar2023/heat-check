@@ -139,6 +139,7 @@ details summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips span { padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; font-weight: 700; font-size: 15px; }
 .chips span { background: var(--mustard); }
+.chips span.role { background: var(--teal); color: #fff; }
 .about { display: flex; flex-direction: column; gap: 34px; max-width: 76ch; }
 .about h2 { font: 400 30px/1.1 var(--display); margin-bottom: 10px; }
 .about ul, .about ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
@@ -162,6 +163,10 @@ details summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6
 .art { border: 4px solid var(--ink); border-radius: 10px; overflow: hidden; background: #fff; }
 .art .court { border: 0; }
 .ribbon { align-self: flex-start; margin-top: -4px; padding: 3px 14px; background: var(--tomato); color: #fff; border: 3px solid var(--ink); border-radius: 999px; font-weight: 700; transform: rotate(-2deg); }
+.ribbons { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; margin-top: -4px; }
+.ribbons .ribbon { margin-top: 0; }
+.ribbon.role { background: var(--teal); transform: rotate(2deg); }
+.tcard.two { aspect-ratio: 5 / 8.1; }
 .face.front { justify-content: space-between; }
 .strip { display: flex; gap: 8px; }
 .strip div { flex: 1 1 0; padding: 5px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; font-weight: 600; font-size: 14px; line-height: 1.2; }

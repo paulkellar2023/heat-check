@@ -40,6 +40,7 @@ export function renderAbout(root, { meta }) {
       <li>Passing: his assists for each 100 of his shots. A pass that leads to a missed shot does not count.</li>
       <li>Free throws: his free throws for each 100 shots.</li>
     </ul>
+    <p style="margin-top:10px">The role on a card (for example "Driver") is the number where the player stands highest among all players. He gets a role only if he is in the top fifth for that number and has 200 shots or more this season. About 85% of those players have a role, so read it as "what he does most, compared with other players". Test: of the players with a role from odd games, 92% were still in the top third for that number in even games (rule: 85%). 62% had exactly the same role, because many players are high in two numbers.</p>
     <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
   </section>
   <section>
@@ -70,6 +71,9 @@ export function renderAbout(root, { meta }) {
       <tr><td>Matchup score by zone</td><td>Worse than the other team's defense as one number, in 8 of 9 seasons.</td></tr>
       <tr><td>Streaky and steady shooters</td><td>Agreement of 0.00. Hot and cold nights are what chance gives.</td></tr>
       <tr><td>Where a defender changes the other team's shots</td><td>Agreement of 0.33 at most. His teammates on the floor decide too much.</td></tr>
+      <tr><td>Offensive rebounds as a ninth play-style number</td><td>Steady (0.87), but it ranks players almost the same as cuts, lobs and putbacks (0.87). It adds nothing new.</td></tr>
+      <tr><td>Who he passes to: threes, or layups and dunks</td><td>Agreement of 0.49 and 0.37. His teammates decide too much.</td></tr>
+      <tr><td>Turnovers, and the bad-pass part of them</td><td>Agreement of 0.59 and 0.50. Just below the rule of 0.6.</td></tr>
     </table>
     <p class="small" style="margin-top:10px">One league fact did hold: late in games, all teams take more threes from above the break.</p>
   </section>

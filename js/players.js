@@ -1,6 +1,6 @@
 // Players screen: one player as a trading card that flips, his seasons as a film, his twins, and his profile in words.
-import { esc } from "./app.js?v=1225-0336";
-import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml } from "./shared.js?v=1225-0336";
+import { esc } from "./app.js?v=1225-0407";
+import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips } from "./shared.js?v=1225-0407";
 
 let kind = "dna", among = "now", flipped = false, timer = null, zoom = true;
 const W = 800, H = 480, PAD = 30;
@@ -106,12 +106,12 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
   function draw() {
     const p = unpack(card(season)), lg = league(p), when = span(season), names = [...(p.three_and_d ? ["3 and D"] : []), ...p.tags];
     const z = p.zones, list = p.card === "position" ? [] : twins(p), all = seasons(), e = p.eff && p.eff.efg !== null ? p.eff : null;
-    root.querySelector("#tcard").className = `tcard${flipped ? " flipped" : ""}`;
+    root.querySelector("#tcard").className = `tcard${flipped ? " flipped" : ""}${p.role ? " two" : ""}`;
     root.querySelector("#tcard").innerHTML = `
       <div class="face front" style="--tone:${tone(p)}">
         <div class="band"><span>Heat Check</span><span>${when}</span></div>
         <div class="art">${courtSvg(p, lg, meta, p.name)}</div>
-        <div class="ribbon">${esc(names[0])}</div>
+        <div class="ribbons"><div class="ribbon">${esc(names[0])}</div>${p.role ? `<div class="ribbon role">${esc(p.role)}</div>` : ""}</div>
         <div class="strip"><div><b>${p.fga}</b>shots</div>${e ? `<div><b>${e.efg.toFixed(1)}</b>eFG%</div><div><b>${signed(e.efg - e.xefg)}</b>vs. an average shooter</div>` : ""}</div>
         <div class="plate"><div class="pname">${esc(p.name)}</div><div class="pteam">${esc(p.team || "")}</div></div>
       </div>
@@ -140,7 +140,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
     root.querySelector("#pprofile").innerHTML = `
       <div class="label">Profile / ${esc(p.name)}, ${when}</div>
       <h3>${esc(names[0])}</h3>
-      ${names.length > 1 ? `<div class="chips">${names.slice(1).map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
+      ${chips(p, names.slice(1), meta)}
       <h4 class="off">Offense, ${when}</h4><p>${esc(offense(p, meta.zones, rank(p.x)))}</p>
       ${p.season === undefined && styleHtml(p, meta) ? `<h4 class="how">How he plays, ${when}</h4>${styleHtml(p, meta)}` : ""}
       ${p.defense ? `<h4 class="def">Defense, ${last}</h4>${defense(p)}` : ""}
