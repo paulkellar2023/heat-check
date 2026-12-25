@@ -1,6 +1,6 @@
 // Players screen: one player as a trading card that flips, his seasons as a film, his twins, and his profile in words.
-import { esc } from "./app.js?v=1225-1915";
-import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short, statLine, statNote, badge, marks, frontHtml, noteHtml } from "./shared.js?v=1225-1915";
+import { esc } from "./app.js?v=1225-1930";
+import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short, statLine, statNote, badge, marks, frontHtml, noteHtml } from "./shared.js?v=1225-1930";
 
 let kind = "dna", among = "now", flipped = false, timer = null, zoom = true;
 const W = 800, H = 480, PAD = 30;

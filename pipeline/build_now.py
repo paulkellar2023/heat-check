@@ -43,8 +43,11 @@ CHAMPS = {2020: "Bucks", 2021: "Warriors", 2022: "Nuggets", 2023: "Celtics", 202
 STYLE = {"drives": "driving", "pull-ups and step-backs": "pull|step back", "floaters": "floating", "cuts, lobs and putbacks": "cutting|alley oop|putback|tip", "post moves": "hook|turnaround"}
 # role name (spike19): the play-style number where he stands highest among the cards, if he is in the top fifth and has 200+ shots this season
 ROLE = {"drives": "Driver", "pull-ups and step-backs": "Shot creator", "floaters": "Floater specialist", "cuts, lobs and putbacks": "Cutter and lob finisher",
-        "post moves": "Post scorer", "shots off a pass": "Off-the-pass scorer", "passing": "Pass-first playmaker", "free throws": "Foul drawer"}
+        "post moves": "Post scorer", "shots off a pass": "Off-the-pass scorer", "passing": "Pass-first playmaker", "free throws": "Foul drawer",
+        "shots in transition": "Transition scorer"}
+ROLE_OFF = {"shots in transition"}                   # role names that are not on the site: the number is new, and the role check in main() has not passed yet
 ROLE_MIN, ROLE_CUT = 200, 80
+FAST_S = 8                                           # a shot in transition: the team's first shot within this many seconds after a defensive rebound or a steal (spike24)
 # "Same stats" twins (spike22): numbers per game from the box scores. These five passed the rule. FG% failed it (0.60) and is shown only.
 STAT = {"points": "PTS", "rebounds": "REB", "assists": "AST", "three_point_field_goals_made": "3PM", "free_throws_made": "FTM"}
 STAT_GAMES, STAT_MIN, STAT_GAMES_PAST = 15, 15, 40
@@ -63,12 +66,50 @@ flat = lambda v: v.reshape(len(v), -1)
 parquet = lambda path, cols: pd.read_parquet(io.BytesIO(requests.get(RELEASE + path, timeout=900).content), columns=cols)
 
 
+def transition(e):
+    """True for each shot that is its team's first shot within FAST_S seconds after the team got the ball by a defensive rebound or a steal (spike24).
+    e = the play-by-play rows of the regular season. A player's team in a game is the team of his shots and substitutions."""
+    num = lambda c: pd.to_numeric(e[c], errors="coerce").to_numpy()
+    o = np.lexsort((num("order_index"), num("game_id")))             # by game, then in the order of play
+    game, team, home, away, per, t = (num(c)[o] for c in ("game_id", "team_id", "home_team_id", "away_team_id", "period_number", "start_quarter_seconds_remaining"))
+    shooter, rid, sid, s_in, s_out = (num(c)[o] for c in ("shooter_player_id", "athlete_id_1", "steal_player_id", "sub_in_player_id", "sub_out_player_id"))
+    words = (e.type_text.fillna("") + " " + e.text.fillna("")).str.lower()
+    shooting = e.shooting_play.fillna(False).to_numpy(bool)[o]
+    has = lambda w: words.str.contains(w).to_numpy()[o]
+    fg = shooting & ~e.type_text.fillna("Free Throw").str.startswith("Free Throw").to_numpy()[o] & e.coordinate_x_raw.between(-5, 55).to_numpy()[o] & ~np.isnan(shooter)
+    reb = ~shooting & ~np.isnan(rid) & has("rebound") & ~has("team")
+    off, steal = reb & has("offensive rebound"), ~shooting & has("steal")
+    out, starts = np.zeros(len(o), bool), np.flatnonzero(np.r_[True, game[1:] != game[:-1]])
+    for a, b in zip(starts, np.r_[starts[1:], len(o)]):
+        side = {}
+        for c in (shooter, s_in, s_out):
+            for p, tm in zip(c[a:b], team[a:b]):
+                if p == p:
+                    side.setdefault(p, tm)
+        g_team = g_time = g_per = None                                # the last time a team got the ball by a defensive rebound or a steal
+        for j in range(a, b):
+            if reb[j]:
+                tm = side.get(rid[j])
+                if not off[j] and tm is not None:
+                    g_team, g_time, g_per = tm, t[j], per[j]
+            elif steal[j]:
+                g_team, g_time, g_per = (side.get(sid[j]) if sid[j] == sid[j] else (away[j] if team[j] == home[j] else home[j])), t[j], per[j]
+            if fg[j]:
+                out[j] = g_team is not None and g_team == side.get(shooter[j], team[j]) and g_per == per[j] and 0 <= g_time - t[j] <= FAST_S
+                g_team = None                                         # only the first shot after the ball is won counts
+    res = np.zeros(len(o), bool)
+    res[o] = out
+    return pd.Series(res, index=e.index)
+
+
 def espn_shots():
     """Field goal attempts of the current regular season, in the column layout of the NBA files. Also the free throws and the rebounds."""
     e = parquet(f"espn_nba_pbp/play_by_play_{NOW + 1}.parquet", [
         "season_type", "shooting_play", "type_text", "text", "scoring_play", "coordinate_x_raw", "coordinate_y_raw", "shooter_player_name",
-        "shooter_player_id", "game_id", "team_id", "home_team_id", "home_team_name", "home_team_mascot", "away_team_name", "away_team_mascot", "points_attempted", "athlete_id_1"])
+        "shooter_player_id", "game_id", "team_id", "home_team_id", "home_team_name", "home_team_mascot", "away_team_name", "away_team_mascot", "points_attempted", "athlete_id_1",
+        "away_team_id", "order_index", "period_number", "start_quarter_seconds_remaining", "steal_player_id", "sub_in_player_id", "sub_out_player_id"])
     e = e[e.season_type == 2]
+    fast = transition(e)
     words = (e.type_text.fillna("") + " " + e.text.fillna("")).str.lower()                                  # spike19: this finds the rebounds of the box scores
     rb = e[~e.shooting_play.fillna(False).astype(bool) & e.athlete_id_1.notna() & words.str.contains("rebound") & ~words.str.contains("team")]
     reb = pd.DataFrame({"ESPN_ID": pd.to_numeric(rb.athlete_id_1).astype("int64"), "GAME_ID": rb.game_id})
@@ -82,7 +123,7 @@ def espn_shots():
     return pd.DataFrame({
         "SEASON": NOW, "ESPN_ID": e.shooter_player_id.astype(int), "PLAYER_NAME": e.shooter_player_name, "GAME_ID": e.game_id,
         "FX": e.coordinate_x_raw - 25, "FY": e.coordinate_y_raw + OFFSET_Y, "SHOT_MADE_FLAG": e.scoring_play.fillna(False).astype(int),
-        "ACTION_TYPE": e.type_text, "THREE": three, "AST": e.text.fillna("").str.contains("assist", case=False).to_numpy(),
+        "ACTION_TYPE": e.type_text, "THREE": three, "FAST": fast[e.index].to_numpy(), "AST": e.text.fillna("").str.contains("assist", case=False).to_numpy(),
         "GIVER": clean(e.text.fillna("").str.extract(r"\(([^()]+?) assists?\)", expand=False)),      # the passer's name, as the play text gives it
         "TEAM_NAME": np.where(home, e.home_team_name + " " + e.home_team_mascot, e.away_team_name + " " + e.away_team_mascot)}), ft, reb
 
@@ -450,21 +491,40 @@ def main():
         out["shots off a pass"] = 100 * d.AST[hit].groupby(by[hit]).mean()
         out["passing"] = 100 * d.GIVER.dropna().map(who).dropna().value_counts().reindex(shots_.index).fillna(0) / shots_
         out["free throws"] = 100 * f.groupby("PLAYER_ID").size().reindex(shots_.index).fillna(0) / shots_
+        out["shots in transition"] = 100 * d.FAST.groupby(by).mean()
         return out
     st = style_of(now, ft).reindex(pid[cur])
     if not now.AST.any():
         st[["shots off a pass", "passing"]] = np.nan
         print("NO ASSIST TEXT FOUND: the two pass numbers are left out")
     st_pct = st.rank(pct=True).mul(100).round()
-    high = st_pct.fillna(-1)
+    on = [k for k in ROLE if k in st and k not in ROLE_OFF]           # the numbers that give a role name
+    high = st_pct[on].fillna(-1)
     role = np.where((high.max(axis=1).to_numpy() >= ROLE_CUT) & (fga[cur] >= ROLE_MIN), high.idxmax(axis=1).map(ROLE).to_numpy(), None)
     half = dict(zip(np.sort(now.GAME_ID.unique()), np.arange(now.GAME_ID.nunique()) % 2 == 1))
     odd_s, odd_f = now.GAME_ID.map(half).to_numpy(bool), ft.GAME_ID.map(half).fillna(False).to_numpy(bool)
-    s_odd, s_even = (style_of(now[m], ft[q]).reindex(pid[cur_std]) for m, q in ((odd_s, odd_f), (~odd_s, ~odd_f)))
+    s_odd, s_even = (style_of(now[m], ft[q]).reindex(pid[cur]) for m, q in ((odd_s, odd_f), (~odd_s, ~odd_f)))
     print("how he plays, mean of the cards and odd against even games (standard cards): "
-          + ", ".join(f"{k} {st[k].mean():.0f} ({s_odd[k].corr(s_even[k]):.2f})" for k in st.columns)
+          + ", ".join(f"{k} {st[k].mean():.0f} ({s_odd.loc[pid[cur_std], k].corr(s_even.loc[pid[cur_std], k]):.2f})" for k in st.columns)
           + f". Passers matched by name: {now.GIVER.map(who).notna().sum() / max(1, now.GIVER.notna().sum()):.0%} of assists")
     print(f"roles: {sum(v is not None for v in role)} of the {int((fga[cur] >= ROLE_MIN).sum())} cards with {ROLE_MIN}+ shots. " + ", ".join(f"{k} {v}" for k, v in pd.Series(role).value_counts().items()))
+
+    # Role check with every number of ROLE, on odd and even games (rule 3 of spike19). Rule, fixed on 2026-12-25: a role name leaves ROLE_OFF only if
+    # 85% or more of all players with a role from odd games are still in the top third for that number in even games,
+    # and 75% or more of the players with the new role (8 players or more).
+    if ROLE_OFF:
+        every, big = [k for k in ROLE if k in st], fga[cur] >= ROLE_MIN
+        p_odd, p_even = (v[every].rank(pct=True).mul(100).fillna(-1) for v in (s_odd, s_even))
+        best, got = p_odd.idxmax(axis=1), (p_odd.max(axis=1) >= ROLE_CUT).to_numpy() & big
+        stay = pd.Series([p_even.loc[i, best[i]] >= 67 for i in p_odd.index[got]], index=best[got].to_numpy(), dtype=bool)
+        all9 = st_pct[every].fillna(-1)
+        print(f"role check with {len(every)} numbers, odd against even games: {len(stay)} players with a role from odd games, {stay.mean():.0%} still in the top third in even games (rule: 85%)")
+        for k in sorted(ROLE_OFF & set(every)):
+            mine, would = stay[stay.index == k], ((all9.idxmax(axis=1) == k) & (all9.max(axis=1) >= ROLE_CUT)).to_numpy() & big
+            ok = stay.mean() >= .85 and len(mine) >= 8 and mine.mean() >= .75
+            print(f"  '{ROLE[k]}': {len(mine)} players from odd games, {mine.mean() if len(mine) else 0:.0%} still in the top third (rule: 75% and 8 players or more) -> "
+                  f"{'PASS: the role name can go on the site' if ok else 'FAIL: the role name stays off'}. With all games {int(would.sum())} players would get it: "
+                  + ", ".join(f"{name[i]} {st.loc[i, k]:.0f}%" for i in st.loc[pid[cur][would], k].nlargest(6).index))
 
     # Rebounds for each 36 minutes. Only for the match on the Build your card screen. It goes in the file only if odd and even games agree at 0.6 or more.
     reb_v = reb_pct = pd.Series(np.nan, index=pid[cur])
@@ -649,7 +709,7 @@ def main():
         "median_move": round(median_move, 3), "map_shape": [NY, NX], "atlas_explained": [round(float(v), 3) for v in p2.explained_variance_ratio_],
         "history_seasons": [PAST[0], PAST[-1]], "zones": ZONES, "league_zone_efg": [pc(v) for v in lg_efg], "league_ts": pc(lg_ts),
         "league_fg_map": np.round(lg_map[1] / lg_map[0] * 1000).astype(int).ravel().tolist(), "defense_season": NOW - 1, "last_game": str(shots_now.GAME_ID.max()),
-        "style": list(st.columns), "role_min": ROLE_MIN, "stat_names": [*STAT.values(), "FG%"], "stat_gate": [STAT_GAMES, STAT_MIN], "stat_scale": stat_scale, "late": late,
+        "style": list(st.columns), "role_names": {k: ROLE[k] for k in on}, "role_min": ROLE_MIN, "stat_names": [*STAT.values(), "FG%"], "stat_gate": [STAT_GAMES, STAT_MIN], "stat_scale": stat_scale, "late": late,
         "movement_share_by_season": {int(k): round(float(v), 3) for k, v in share.items()},
     }, indent=1))
     print(f"\nwrote {len(players)} cards, {(out / 'players.json').stat().st_size / 1e6:.1f} MB, and {len(hist)} past player-seasons, {(out / 'history.json').stat().st_size / 1e6:.1f} MB")

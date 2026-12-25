@@ -549,8 +549,19 @@
   "post moves",
   "shots off a pass",
   "passing",
-  "free throws"
+  "free throws",
+  "shots in transition"
  ],
+ "role_names": {
+  "drives": "Driver",
+  "pull-ups and step-backs": "Shot creator",
+  "floaters": "Floater specialist",
+  "cuts, lobs and putbacks": "Cutter and lob finisher",
+  "post moves": "Post scorer",
+  "shots off a pass": "Off-the-pass scorer",
+  "passing": "Pass-first playmaker",
+  "free throws": "Foul drawer"
+ },
  "role_min": 200,
  "stat_names": [
   "PTS",

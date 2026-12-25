@@ -58,9 +58,10 @@ export function renderAbout(root, { meta, notes }) {
       <li>Shots off a pass: the part of his made shots that came with an assist.</li>
       <li>Passing: his assists for each 100 of his shots. A pass that leads to a missed shot does not count.</li>
       <li>Free throws: his free throws for each 100 shots.</li>
+      <li>Shots in transition: the part of his shots that are his team's first shot within 8 seconds after it got the ball by a defensive rebound or a steal. These are fast breaks and quick shots early in a possession. No public file marks them, so this rule is our own. Check: they are 12.5% of all shots, and they go in more often (54% against 45%).</li>
     </ul>
-    <p style="margin-top:10px">The role on a card (for example "Driver") is the number where the player stands highest among all players. He gets a role only if he is in the top fifth for that number and has 200 shots or more this season. About 85% of those players have a role, so read it as "what he does most, compared with other players". Test: of the players with a role from odd games, 92% were still in the top third for that number in even games (rule: 85%). 62% had exactly the same role, because many players are high in two numbers.</p>
-    <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
+    <p style="margin-top:10px">The role on a card (for example "Driver") is the number where the player stands highest among all players. He gets a role only if he is in the top fifth for that number and has 200 shots or more this season. About 85% of those players have a role, so read it as "what he does most, compared with other players". Test: of the players with a role from odd games, 92% were still in the top third for that number in even games (rule: 85%). 62% had exactly the same role, because many players are high in two numbers.${meta.role_names && meta.style ? meta.style.filter((k) => !meta.role_names[k]).map((k) => ` The number "${k}" is new and gives no role name yet. Its role name must pass the same test first.`).join("") : ""}</p>
+    <p class="small" style="margin-top:10px">The first eight passed the rule (0.77 to 0.92). Shots in transition passed at 0.71. Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
   </section>
   ${Object.keys(notes).length ? `<section>
     <h2>Notes written by a language model</h2>
@@ -97,7 +98,7 @@ export function renderAbout(root, { meta, notes }) {
   <section>
     <h2>Build your card</h2>
     <ul>
-      <li>Your sliders are matched to each player's shot zones, his eight play-style numbers and his rebounds for each 36 minutes. Only the mix counts, not how high you rate yourself.</li>
+      <li>Your sliders are matched to each player's shot zones, his play-style numbers and his rebounds for each 36 minutes. Only the mix counts, not how high you rate yourself.</li>
       <li>Two defense answers (the position you guard most, and the scoring level of the players you take) are matched to who each player guarded last season. They count for one quarter of the match. A player with no defense data gets the middle score.</li>
       <li>A drawing is compared with each player's shot map in 5-foot squares. With sliders and a drawing, each counts half.</li>
       <li>The network does not read your drawing. In a test, it found the right player in its first five for 30% of players, and a direct comparison did much better.</li>
@@ -116,6 +117,8 @@ export function renderAbout(root, { meta, notes }) {
       <tr><td>Streaky and steady shooters</td><td>Agreement of 0.00. Hot and cold nights are what chance gives.</td></tr>
       <tr><td>Where a defender changes the other team's shots</td><td>Agreement of 0.35 at most, also with a full season of games. His teammates on the floor decide too much.</td></tr>
       <tr><td>Offensive rebounds as a ninth play-style number</td><td>Steady (0.87), but it ranks players almost the same as cuts, lobs and putbacks (0.87). It adds nothing new.</td></tr>
+      <tr><td>Rebound share while he is on the floor</td><td>Steady (0.88 and 0.89), but a copy of numbers the site has: rebounds for each 36 minutes (0.96), and cuts, lobs and putbacks (0.88).</td></tr>
+      <tr><td>One blended twin list from Shot DNA and Same stats</td><td>It found a player's other half of games in the first five for 94%. Shot DNA alone: 91%. The rule was 5 points more.</td></tr>
       <tr><td>Who he passes to: threes, or layups and dunks</td><td>Agreement of 0.49 and 0.37. His teammates decide too much.</td></tr>
       <tr><td>Turnovers, and the bad-pass part of them</td><td>Agreement of 0.59 and 0.50. Just below the rule of 0.6.</td></tr>
       <tr><td>This season's map of the shots a passer sets up</td><td>Found in the first five for 37% of passers (rule: 50%). Too few assists so far this season.</td></tr>

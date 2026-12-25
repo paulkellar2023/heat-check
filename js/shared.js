@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-1915";
+import { esc } from "./app.js?v=1225-1930";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -56,15 +56,15 @@ export function offense(p, zones, xr) {
   return out.join(" ");
 }
 
-// How he plays, from play-by-play: eight numbers, each with his place among the players with a card. Play-by-play has no screens and no movement without the ball.
+// How he plays, from play-by-play: the numbers of meta.style, each with his place among the players with a card. Play-by-play has no screens and no movement without the ball.
 const STYLE_UNIT = { "shots off a pass": "% of his makes", passing: " assists per 100 shots", "free throws": " free throws per 100 shots" };
 export function styleHtml(p, meta) {
   if (!meta.style || !p.style || p.style.share.length !== meta.style.length) return "";
   const rows = meta.style.map((name, i) => ({ name, v: p.style.share[i], pct: p.style.pct[i] })).filter((r) => r.v !== null && r.pct !== null);
   const hi = rows.filter((r) => r.pct >= 80).sort((a, b) => b.pct - a.pct).slice(0, 3), lo = rows.filter((r) => r.pct <= 20).sort((a, b) => a.pct - b.pct).slice(0, 2);
   const words = (hi.length ? `More than most players: ${hi.map((r) => r.name).join(", ")}. ` : "") + (lo.length ? `Less than most: ${lo.map((r) => r.name).join(", ")}.` : "") || "He is near the middle of the league in each of these.";
-  const top = p.role ? [...rows].sort((a, b) => b.pct - a.pct)[0] : null;
-  return `${top ? `<p><b>Role: ${esc(p.role)}.</b> Of his play-style numbers, ${esc(top.name)} is where he stands highest: more than ${Math.min(top.pct, 99)}% of players.</p>` : ""}<p>${esc(words)}</p>
+  const top = p.role ? rows.find((r) => (meta.role_names || {})[r.name] === p.role) || [...rows].sort((a, b) => b.pct - a.pct)[0] : null;      // the number that gives his role
+  return `${top ? `<p><b>Role: ${esc(p.role)}.</b> Of the play-style numbers that give a role, ${esc(top.name)} is where he stands highest: more than ${Math.min(top.pct, 99)}% of players.</p>` : ""}<p>${esc(words)}</p>
     <div class="style-rows">${rows.map((r) => `<div class="zrow"><span>${esc(r.name[0].toUpperCase() + r.name.slice(1))}</span><div class="track"><b style="left:${Math.min(r.pct, 99)}%"></b></div><em>${r.v}${STYLE_UNIT[r.name] || "% of his shots"}</em></div>`).join("")}</div>`;
 }
 
