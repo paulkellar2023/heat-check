@@ -1,7 +1,7 @@
 // Teams screen: where one team shoots, its shot choice and shot making against the league, its players on the map, and its mix of player profiles.
 // With a second team picked, each figure compares the two teams. The second team can be a past NBA champion (regular-season shots).
-import { esc } from "./app.js?v=1225-1634";
-import { mix, fold, short, signed, span, ZONE_NAME, courtSvg, courtHover, axesSvg, middle, badge, mini, marks } from "./shared.js?v=1225-1634";
+import { esc } from "./app.js?v=1225-1637";
+import { mix, fold, short, signed, span, ZONE_NAME, courtSvg, courtHover, axesSvg, middle, badge, marks } from "./shared.js?v=1225-1637";
 
 const W = 800, H = 480, PAD = 30, WORTH = [1, 1, 1, 1.5, 1.5];
 const TAGS = ["Rim-first", "Short-range scorer", "Midrange scorer", "Corner spacer", "Above-the-break shooter", "Mixed diet"];
@@ -109,7 +109,7 @@ export async function renderTeams(root, { players, meta, byId }, params) {
   const all = teams.map(mixOf), lgShots = sum(all.map((m) => sum(Object.values(m))));
   const part = (q, g) => 100 * (mixOf(q)[g] || 0) / sum(Object.values(mixOf(q)));
   const who = (q, g) => (old(q) ? q.roster.filter((r) => r.tag === g).slice(0, 3).map((r) => `<a href="#/players?p=${r.id}&s=${q.season}">${esc(r.name)}</a>`)
-    : q.roster.filter(([id]) => tagOf(id) === g).slice(0, 3).map(([id]) => `${mini(byId.get(id))}<a href="#/players?p=${id}">${esc(byId.get(id).name)}</a>`)).join(", ");
+    : q.roster.filter(([id]) => tagOf(id) === g).slice(0, 3).map(([id]) => `<a href="#/players?p=${id}">${esc(byId.get(id).name)}</a>`)).join(", ");
   const bars = TAGS.map((g) => ({ g, a: part(t, g), b: o ? part(o, g) : null, lg: 100 * sum(all.map((m) => m[g] || 0)) / lgShots }));
   const top = Math.max(40, ...bars.map((b) => Math.max(b.a, b.b || 0, b.lg)));
   const gaps = [...bars].sort((p, q) => (q.a - (o ? q.b : q.lg)) - (p.a - (o ? p.b : p.lg))), more = gaps[0], less = gaps[gaps.length - 1];
@@ -190,7 +190,7 @@ export async function renderTeams(root, { players, meta, byId }, params) {
       </div>
       <table class="eff"><tr><th>Zone</th><th>His shots</th><th>Team share now</th><th>With him</th><th>Team eFG now</th><th>With him</th></tr>
         ${meta.zones.map((z, k) => `<tr><td>${ZONE_NAME[z]}</td><td>${Math.round(ps[k] * 100)}%</td><td>${Math.round(share[k] * 100)}%</td><td>${Math.round(after[k] * 100)}%</td><td>${e[k].toFixed(1)}%</td><td>${(pts[k] / after[k]).toFixed(1)}%</td></tr>`).join("")}</table>
-      <p class="small">Most of his shots: ${zone(his)} (${Math.round(ps[his] * 100)}%). ${mate ? `The ${esc(nick(t))} player who shoots most like him: ${mini(mate.p)}<a href="#/players?p=${mate.p.id}">${esc(mate.p.name)}</a>. ` : ""}With him, the team as a whole moves a little ${way}.</p>
+      <p class="small">Most of his shots: ${zone(his)} (${Math.round(ps[his] * 100)}%). ${mate ? `The ${esc(nick(t))} player who shoots most like him: <a href="#/players?p=${mate.p.id}">${esc(mate.p.name)}</a>. ` : ""}With him, the team as a whole moves a little ${way}.</p>
       <p class="small">How this is worked out: he takes ${role}% of the team's shots from his own spots, and the other players share the rest as they do now. Players who changed team in past seasons shifted their shot spots about 20% more than players who stayed, and kept about half of their shot-making edge. So this view counts ${Math.round(CARRY * 100)}% of his edge.</p>`;
   }
 
