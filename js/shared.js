@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-0432";
+import { esc } from "./app.js?v=1225-0434";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -65,8 +65,7 @@ export function styleHtml(p, meta) {
   const words = (hi.length ? `More than most players: ${hi.map((r) => r.name).join(", ")}. ` : "") + (lo.length ? `Less than most: ${lo.map((r) => r.name).join(", ")}.` : "") || "He is near the middle of the league in each of these.";
   const top = p.role ? [...rows].sort((a, b) => b.pct - a.pct)[0] : null;
   return `${top ? `<p><b>Role: ${esc(p.role)}.</b> Of his play-style numbers, ${esc(top.name)} is where he stands highest: more than ${Math.min(top.pct, 99)}% of players.</p>` : ""}<p>${esc(words)}</p>
-    <div class="style-rows">${rows.map((r) => `<div class="zrow"><span>${esc(r.name[0].toUpperCase() + r.name.slice(1))}</span><div class="track"><b style="left:${Math.min(r.pct, 99)}%"></b></div><em>${r.v}${STYLE_UNIT[r.name] || "% of his shots"}</em></div>`).join("")}</div>
-    <p class="small">Dot: his place among the players with a card, low to high. These numbers come from the play-by-play. It has no screens and no movement without the ball.</p>`;
+    <div class="style-rows">${rows.map((r) => `<div class="zrow"><span>${esc(r.name[0].toUpperCase() + r.name.slice(1))}</span><div class="track"><b style="left:${Math.min(r.pct, 99)}%"></b></div><em>${r.v}${STYLE_UNIT[r.name] || "% of his shots"}</em></div>`).join("")}</div>`;
 }
 
 // The chips under the profile name: the role first (teal), then the other shot tags.
