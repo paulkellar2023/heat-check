@@ -214,6 +214,8 @@ def created(embed, who, team, cards):
     q = matched(a[a.PLAYER_ID.isin(pool)], pd.MultiIndex.from_product([[y], pool], names=KEY)).sum(1)
     c = np.stack([q * (1 - rate) * (1 - move), q * (1 - rate) * move, q * rate * (1 - move), q * rate * move], 1)
     e = embed(model_input(c, np.ones(len(pool))))
+    if not np.isfinite(e).all():
+        print(f"shots he set up: CHECK, {int((~np.isfinite(e)).any(1).sum())} of {len(pool)} passers have a map the network could not read")
     sim, sh = e @ e.T, shares(c)[:, 0]
     np.fill_diagonal(sim, -np.inf)
     out = {p: {"season": y, "team": then[p], "n": int(n[p]), "map": np.round(sh[i] * 10000).astype(int).ravel().tolist(),
@@ -293,8 +295,9 @@ def main():
     late = None
     if {"PERIOD", "MINUTES_REMAINING"} <= set(old.columns):
         zl, q4 = zone_of(old.LOC_X.to_numpy(), old.LOC_Y.to_numpy()), (old.PERIOD >= 4).to_numpy()
-        last5 = q4 & (old.MINUTES_REMAINING < 5).to_numpy()
-        gap = lambda m: [round(float(v), 1) for v in 100 * (np.bincount(zl[m], minlength=5) / m.sum() - np.bincount(zl[~m], minlength=5) / (~m).sum())]
+        last5, real = q4 & (old.MINUTES_REMAINING < 5).to_numpy(), zl >= 0            # a heave from beyond 40 feet has no zone (-1) and is left out
+        part = lambda m: np.bincount(zl[m & real], minlength=5) / (m & real).sum()
+        gap = lambda m: [round(float(v), 1) for v in 100 * (part(m) - part(~m))]
         late = {"seasons": [PAST[0], PAST[-1]], "q4": gap(q4), "last5": gap(last5)}
         print("late in games, share of shots against the other shots, by zone: 4th quarter and overtime " + ", ".join(f"{z} {v:+.1f}" for z, v in zip(ZONES, late["q4"]))
               + " | last 5 minutes " + ", ".join(f"{z} {v:+.1f}" for z, v in zip(ZONES, late["last5"])))
