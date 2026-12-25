@@ -1,7 +1,7 @@
 // Compare screen: two current players side by side, with the three scores of the twin lists.
 // Shot DNA is the model's score. Same spots and Same stats use no model.
-import { esc } from "./app.js?v=1225-1709";
-import { mix, fold, span, unpack, frontHtml, ZONE_NAME } from "./shared.js?v=1225-1709";
+import { esc } from "./app.js?v=1225-1736";
+import { mix, fold, span, unpack, frontHtml, ZONE_NAME } from "./shared.js?v=1225-1736";
 
 export function renderCompare(root, { players, meta, byId }, params) {
   const xs = players.map((p) => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs), tone = (p) => mix(Math.max(0, Math.min(1, 1 - (p.x - x0) / (x1 - x0))));

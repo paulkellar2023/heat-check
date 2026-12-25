@@ -1,7 +1,7 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-1709";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks, noteHtml } from "./shared.js?v=1225-1709";
+import { esc } from "./app.js?v=1225-1736";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks, noteHtml } from "./shared.js?v=1225-1736";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";
@@ -21,7 +21,7 @@ export function renderAtlas(root, { players, meta, byId, notes }, params) {
   // how much of the difference between players' shot spots each line of the map shows, as a sentence under the map
   const part = (meta.atlas_explained || []).map((v) => Math.round(v * 100));
   const share = part.length ? ` The left-to-right line alone explains ${part[0]}% of the difference between players in where they shoot${part[0] >= 62 && part[0] <= 71 ? " (about two thirds)" : ""}. The up-and-down line adds ${part[1]}%.` : "";
-  const changed = players.filter((p) => p.drift && p.drift.notable).sort((a, b) => b.drift.move - a.drift.move).slice(0, 6);
+  const changed = players.filter((p) => p.drift && p.drift.notable).sort((a, b) => b.drift.move - a.drift.move);
   const isPast = (p) => p.season !== undefined;
   const title = (p) => isPast(p) ? `${p.name}, ${span(p.season)}` : p.name;
   const league = (p) => isPast(p) ? past.seasons[p.season] : meta;

@@ -113,7 +113,7 @@ export function renderAbout(root, { meta }) {
       <tr><td>Late-game shot profile of a player</td><td>Agreement of 0.32 at most. One season has too few late shots.</td></tr>
       <tr><td>Matchup score by zone</td><td>Worse than the other team's defense as one number, in 8 of 9 seasons.</td></tr>
       <tr><td>Streaky and steady shooters</td><td>Agreement of 0.00. Hot and cold nights are what chance gives.</td></tr>
-      <tr><td>Where a defender changes the other team's shots</td><td>Agreement of 0.33 at most. His teammates on the floor decide too much.</td></tr>
+      <tr><td>Where a defender changes the other team's shots</td><td>Agreement of 0.35 at most, also with a full season of games. His teammates on the floor decide too much.</td></tr>
       <tr><td>Offensive rebounds as a ninth play-style number</td><td>Steady (0.87), but it ranks players almost the same as cuts, lobs and putbacks (0.87). It adds nothing new.</td></tr>
       <tr><td>Who he passes to: threes, or layups and dunks</td><td>Agreement of 0.49 and 0.37. His teammates decide too much.</td></tr>
       <tr><td>Turnovers, and the bad-pass part of them</td><td>Agreement of 0.59 and 0.50. Just below the rule of 0.6.</td></tr>

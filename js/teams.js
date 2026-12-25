@@ -1,7 +1,7 @@
 // Teams screen: where one team shoots, its shot choice and shot making against the league, its players on the map, and its mix of player profiles.
 // With a second team picked, each figure compares the two teams. The second team can be a past NBA champion (regular-season shots).
-import { esc } from "./app.js?v=1225-1709";
-import { mix, fold, short, signed, span, ZONE_NAME, courtSvg, courtHover, axesSvg, middle, badge, marks } from "./shared.js?v=1225-1709";
+import { esc } from "./app.js?v=1225-1736";
+import { mix, fold, short, signed, span, ZONE_NAME, courtSvg, courtHover, axesSvg, middle, badge, marks } from "./shared.js?v=1225-1736";
 
 const W = 800, H = 480, PAD = 30, WORTH = [1, 1, 1, 1.5, 1.5];
 const TAGS = ["Rim-first", "Short-range scorer", "Midrange scorer", "Corner spacer", "Above-the-break shooter", "Mixed diet"];
