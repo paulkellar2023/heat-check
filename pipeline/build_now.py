@@ -45,7 +45,7 @@ STYLE = {"drives": "driving", "pull-ups and step-backs": "pull|step back", "floa
 ROLE = {"drives": "Driver", "pull-ups and step-backs": "Shot creator", "floaters": "Floater specialist", "cuts, lobs and putbacks": "Cutter and lob finisher",
         "post moves": "Post scorer", "shots off a pass": "Off-the-pass scorer", "passing": "Pass-first playmaker", "free throws": "Foul drawer",
         "shots in transition": "Transition scorer"}
-ROLE_OFF = {"shots in transition"}                   # role names that are not on the site: the number is new, and the role check in main() has not passed yet
+ROLE_OFF = set()                   # role names that are not on the site: the number is new, and the role check in main() has not passed yet
 ROLE_MIN, ROLE_CUT = 200, 80
 FAST_S = 8                                           # a shot in transition: the team's first shot within this many seconds after a defensive rebound or a steal (spike24)
 # "Same stats" twins (spike22): numbers per game from the box scores. These five passed the rule. FG% failed it (0.60) and is shown only.

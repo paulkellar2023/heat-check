@@ -560,7 +560,8 @@
   "post moves": "Post scorer",
   "shots off a pass": "Off-the-pass scorer",
   "passing": "Pass-first playmaker",
-  "free throws": "Foul drawer"
+  "free throws": "Foul drawer",
+  "shots in transition": "Transition scorer"
  },
  "role_min": 200,
  "stat_names": [
