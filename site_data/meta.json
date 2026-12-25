@@ -1,6 +1,6 @@
 {
  "season": 2026,
- "built": "2026-12-24",
+ "built": "2026-12-25",
  "players": 86,
  "own_mix": 194,
  "position_mix": 52,
@@ -552,6 +552,18 @@
   "free throws"
  ],
  "role_min": 200,
+ "stat_names": [
+  "PTS",
+  "REB",
+  "AST",
+  "3PM",
+  "FTM",
+  "FG%"
+ ],
+ "stat_gate": [
+  15,
+  15
+ ],
  "movement_share_by_season": {
   "2020": 0.52,
   "2021": 0.529,

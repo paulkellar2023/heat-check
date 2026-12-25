@@ -190,6 +190,10 @@ details summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6
 .pill:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
 .pill.go { background: var(--ink); color: var(--stock); }
 .pill[data-state="right"] { background: #14695c; color: #fff; } .pill[data-state="wrong"] { background: var(--brick); color: #fff; }
+.twins li { flex-wrap: wrap; }
+.twins em, .statline { font-style: normal; font-size: 14px; }
+.statline { margin-bottom: 8px; }
+.twins em { flex: 0 0 100%; margin: -4px 0 4px; opacity: .8; }
 .twins a { flex: 0 0 52%; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .twins .meter i { background: var(--ink); }
 /* play */

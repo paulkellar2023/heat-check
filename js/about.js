@@ -12,6 +12,7 @@ export function renderAbout(root, { meta }) {
       <li>The network learned one task: take two random halves of a player's season and put them close together, far from other players.</li>
       <li>Shot DNA twins are the network's picks among the ${meta.pool} players with the most similar maps. The atlas is simpler: its two axes come from shot locations only.</li>
     </ol>
+    <p style="margin-top:10px"><b>What the model does not see.</b> It reads shot maps and nothing else. It gets no points, rebounds, assists, minutes or any other box score number. Each dot on the Atlas is placed by where that player shoots. So two players who are close on the map take their shots from the same places, but they can be far apart in points a game. A star and a bench player can sit side by side.</p>
   </section>
   <section>
     <h2>The test</h2>
@@ -42,6 +43,16 @@ export function renderAbout(root, { meta }) {
     </ul>
     <p style="margin-top:10px">The role on a card (for example "Driver") is the number where the player stands highest among all players. He gets a role only if he is in the top fifth for that number and has 200 shots or more this season. About 85% of those players have a role, so read it as "what he does most, compared with other players". Test: of the players with a role from odd games, 92% were still in the top third for that number in even games (rule: 85%). 62% had exactly the same role, because many players are high in two numbers.</p>
     <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
+  </section>
+  <section>
+    <h2>Same stats</h2>
+    <p>The Players screen has a third twin list that uses no shot map and no model: the players whose numbers per game are most alike. It is there to compare with the model's list, because the two answer different questions. A Shot DNA twin shoots from the same places. A stats twin scores, rebounds and passes at the same rate.</p>
+    <ul>
+      <li>Numbers used: points, rebounds, assists, threes made and free throws made, per game. Each passed the rule (0.85 to 0.92 between odd and even games). FG% did not (0.60), so it is shown but not used.</li>
+      <li>Test: from a player's odd games, his even games were in the first five for 50% of players (rule: 50%). With points, rebounds and assists only it was 38%.</li>
+      <li>The two lists are almost fully different: on average 0.3 of a player's 5 stats twins are also among his 5 Shot DNA twins.</li>
+      <li>A star with rare numbers has no close stats twin, so his list shows low percentages.</li>
+    </ul>
   </section>
   <section>
     <h2>The shots he set up</h2>

@@ -1,6 +1,6 @@
 // Players screen: one player as a trading card that flips, his seasons as a film, his twins, and his profile in words.
-import { esc } from "./app.js?v=1225-0434";
-import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml } from "./shared.js?v=1225-0434";
+import { esc } from "./app.js?v=1225-1619";
+import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short } from "./shared.js?v=1225-1619";
 
 let kind = "dna", among = "now", flipped = false, timer = null, zoom = true;
 const W = 800, H = 480, PAD = 30;
@@ -48,6 +48,9 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
     </div>
     <div class="profile" id="pprofile"></div>
   </section>`;
+
+  // one line of numbers per game, for example "26.5 PTS, 3.0 REB". The last number of a line is FG%.
+  const stats = (v) => v.map((x, i) => (x === null ? "" : i === v.length - 1 ? `${x.toFixed(1)} FG%` : `${x.toFixed(1)} ${meta.stat_names[i]}`)).filter(Boolean).join(", ");
 
   function twins(p) {
     const raw = p.season !== undefined ? p[`${among}_${kind}`] : among === "now" ? p[`${kind}_twins`] : p[`past_${kind}_twins`];
@@ -133,10 +136,12 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
     root.querySelector("#ppath").innerHTML = pathHtml(p);
     root.querySelector("#ptwins").innerHTML = p.card === "position" ? `<div class="note">Twins start at ${meta.min_attempts} shots.</div>` : `
       <div class="label" style="margin:18px 0 8px">Fig. 3 / Five nearest twins${p.season !== undefined ? " of this season" : ""}</div>
-      <div class="switch"><button data-kind="dna" aria-pressed="${kind === "dna"}">Shot DNA</button><button data-kind="spot" aria-pressed="${kind === "spot"}">Same spots</button></div>
+      <div class="switch"><button data-kind="dna" aria-pressed="${kind === "dna"}">Shot DNA</button><button data-kind="spot" aria-pressed="${kind === "spot"}">Same spots</button>${meta.stat_names ? `<button data-kind="stat" aria-pressed="${kind === "stat"}">Same stats</button>` : ""}</div>
       <div class="switch" style="margin-top:6px"><button data-among="now" aria-pressed="${among === "now"}">Among current players</button><button data-among="past" aria-pressed="${among === "past"}">Among past seasons</button></div>
-      <ol class="twins">${list.map((t) => `<li><a href="#/players?p=${t.id}${t.season === undefined ? "" : `&s=${t.season}`}">${esc(t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</a><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%"></i></div><span>${t.sim.toFixed(2)}</span></li>`).join("")}</ol>
-      <p class="small" style="margin-top:8px">${kind === "dna" ? "Shot DNA: the players the model finds most alike. It looks at where he shoots, what he makes, and how many of his shots come on the move." : "Same spots: the players who shoot from the same places."} 1.00 = identical.</p>`;
+      ${kind === "stat" && p.stats ? `<p class="statline" style="margin-top:8px"><b>${esc(short(p.name))}:</b> ${stats(p.stats)}</p>` : ""}
+      <ol class="twins">${list.map((t) => `<li><a href="#/players?p=${t.id}${t.season === undefined ? "" : `&s=${t.season}`}">${esc(t.name)}${t.season === undefined ? "" : `, ${span(t.season)}`}</a><div class="meter"><i style="width:${Math.round(Math.max(0, t.sim) * 100)}%"></i></div><span>${kind === "stat" ? `${Math.round(t.sim * 100)}%` : t.sim.toFixed(2)}</span>${kind === "stat" ? `<em>${stats(t.line)}</em>` : ""}</li>`).join("")}</ol>
+      ${kind === "stat" ? `<p class="small" style="margin-top:8px">${!list.length ? (p.season !== undefined ? "The stats list is for this season's cards only. " : `He needs ${meta.stat_gate[0]} games and ${meta.stat_gate[1]} minutes a game for this list. `) : ""}Same stats: the players whose numbers per game are most alike in points, rebounds, assists, threes made and free throws made. This list uses no shot map and no model. FG% is shown but not used: it was not steady enough between odd and even games. 100% = identical, 0% = as far apart as the two most different players this season.</p>` : `
+      <p class="small" style="margin-top:8px">${kind === "dna" ? "Shot DNA: the players the model finds most alike. It looks at where he shoots, what he makes, and how many of his shots come on the move." : "Same spots: the players who shoot from the same places."} 1.00 = identical.</p>`}`;
     root.querySelector("#pprofile").innerHTML = `
       <div class="label">Profile / ${esc(p.name)}, ${when}</div>
       <h3>${esc(names[0])}</h3>
