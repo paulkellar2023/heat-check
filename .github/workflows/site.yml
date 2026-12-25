@@ -1,0 +1,81 @@
+# Heat Check: build the data once a week, then put the site on GitHub Pages.
+# A push to main deploys the site as it is. The weekly run (or "Run workflow") builds new data first.
+# In Settings > Pages, "Source" must be "GitHub Actions".
+name: Weekly build and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 11 * * 2"          # each Tuesday, 11:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  data:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - name: Keep the downloaded season files between runs
+        uses: actions/cache@v4
+        with:
+          path: |
+            pipeline/shots_*.csv
+            pipeline/matchups_*.csv
+            pipeline/espn_shots_*.csv
+            pipeline/box_*.csv
+          key: season-files-${{ github.run_id }}
+          restore-keys: season-files-
+      - name: Install the packages
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r pipeline/requirements.txt
+      - name: Build the data
+        working-directory: pipeline
+        run: python build_now.py
+      - name: Write the player notes
+        working-directory: pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTES_MODEL: ${{ vars.NOTES_MODEL }}
+        run: python notes.py
+      - name: Commit the new data
+        run: |
+          cp pipeline/site_data/*.json site_data/
+          git config user.name "heat-check weekly build"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add site_data pipeline/notes_cache.json
+          git diff --cached --quiet || (git commit -m "Weekly data build" && git push)
+
+  deploy:
+    needs: data
+    if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Collect the site files
+        run: mkdir _site && cp -r index.html icon.svg styles.css js site_data _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

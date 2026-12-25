@@ -1,12 +1,12 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-1702";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks } from "./shared.js?v=1225-1702";
+import { esc } from "./app.js?v=1225-1709";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml, statLine, statNote, badge, marks, noteHtml } from "./shared.js?v=1225-1709";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";
 
-export function renderAtlas(root, { players, meta, byId }, params) {
+export function renderAtlas(root, { players, meta, byId, notes }, params) {
   const xs = players.map((p) => p.x), ys = players.map((p) => p.y);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
   const clamp = (v, hi) => Math.max(8, Math.min(hi - 8, v));
@@ -123,6 +123,7 @@ export function renderAtlas(root, { players, meta, byId }, params) {
       <div class="label">Profile / ${esc(title(p))}</div>
       <h3>${esc(names[0])}</h3>
       ${chips(p, names.slice(1), meta)}
+      ${isPast(p) ? "" : noteHtml(p, notes)}
       <h4 class="off">Offense, ${isPast(p) ? span(p.season) : span(meta.season)}</h4>
       <p>${esc(offense(p, meta.zones, rank(p.x, xs)))}</p>
       ${!isPast(p) && styleHtml(p, meta) ? `<h4 class="how">How he plays, ${span(meta.season)}</h4>${styleHtml(p, meta)}` : ""}

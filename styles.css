@@ -134,6 +134,7 @@ details summary { cursor: pointer; font-weight: 700; font-size: 15px; padding: 6
 .profile h4.def { background: var(--ink); color: var(--stock); }
 .profile h4.how { background: var(--teal); color: #fff; }
 .setup-map { max-width: 340px; }
+.ainote { padding: 8px 12px; border-left: 5px solid var(--teal); background: var(--stock); font-size: 17px; } .ainote small { display: block; margin-top: 4px; font-size: 13px; opacity: .75; }
 .style-rows { max-width: 620px; } .style-rows .zrow { padding: 3px 0; } .style-rows .zrow span { flex: 0 0 34%; } .style-rows .zrow em { flex: 0 0 38%; text-align: left; font-size: 16px; }
 .profile h4.chg { background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); }
 .mark { stroke: var(--ink); stroke-width: 2; }

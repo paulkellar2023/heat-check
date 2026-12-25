@@ -2,8 +2,8 @@
 // and get the NBA players whose game has the same shape. Everything stays in this browser.
 // The match uses the five shot zones, the play-style numbers, rebounds, the drawing and two defense answers. It does not use the network:
 // spike15 showed that a direct comparison finds a player from a drawing far more often than the network does.
-import { esc } from "./app.js?v=1225-1702";
-import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1702";
+import { esc } from "./app.js?v=1225-1709";
+import { GX, GY, NX, coarse, courtSvg, badge, marks } from "./shared.js?v=1225-1709";
 
 const ASK = ["Shots at the rim", "Floaters and short shots", "Midrange jumpers", "Corner threes", "Threes from the top and the wings"];
 // the play-style numbers of the data file, as questions and as card text

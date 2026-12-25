@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-1702";
+import { esc } from "./app.js?v=1225-1709";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -70,6 +70,9 @@ export function styleHtml(p, meta) {
 
 // The chips under the profile name: the role first (teal), then the other shot tags.
 export const chips = (p, more, meta) => (p.role || more.length ? `<div class="chips">${p.role ? `<span class="role" title="Role: the play-style number where he stands highest, if he is in the top fifth of players. A player needs ${meta.role_min} shots this season.">Role: ${esc(p.role)}</span>` : ""}${more.map((t) => `<span title="A tag means that zone's share of his shots is in the top fifth of the league.">${esc(t)}</span>`).join("")}</div>` : "");
+
+// A short note about the player, written by a language model from the numbers of the build. Nothing if he has no note.
+export const noteHtml = (p, notes) => (notes && notes[p.id] ? `<p class="ainote">${esc(notes[p.id])}<small>Written by a language model from the numbers on this page. It can be wrong.</small></p>` : "");
 
 // The front of a player's trading card. when = the season label, tone = the color of the card.
 export function frontHtml(p, lg, meta, when, tone) {

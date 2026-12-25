@@ -63,6 +63,10 @@ export function renderAbout(root, { meta }) {
     <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
   </section>
   <section>
+    <h2>Notes written by a language model</h2>
+    <p>Some profiles start with a two-sentence note. A language model writes it in the weekly build. It gets only numbers that are on that player's page (his team, shot name, role, most-used zone, play style, eFG% and points, rebounds and assists per game) and it is told to add nothing else. It is not part of the shot model and it does not change any number or twin on this site. A note can still be wrong, so each one is marked.</p>
+  </section>
+  <section>
     <h2>Same stats</h2>
     <p>The Players screen has a third twin list that uses no shot map and no model: the players whose numbers per game are most alike. It is there to compare with the model's list, because the two answer different questions. A Shot DNA twin shoots from the same places. A stats twin scores, rebounds and passes at the same rate.</p>
     <ul>

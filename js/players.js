@@ -1,6 +1,6 @@
 // Players screen: one player as a trading card that flips, his seasons as a film, his twins, and his profile in words.
-import { esc } from "./app.js?v=1225-1702";
-import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short, statLine, statNote, badge, marks, frontHtml } from "./shared.js?v=1225-1702";
+import { esc } from "./app.js?v=1225-1709";
+import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml, short, statLine, statNote, badge, marks, frontHtml, noteHtml } from "./shared.js?v=1225-1709";
 
 let kind = "dna", among = "now", flipped = false, timer = null, zoom = true;
 const W = 800, H = 480, PAD = 30;
@@ -8,7 +8,7 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const median = (v) => (v.length ? [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)] : null);
 const shade = (t) => "rgb(" + [243, 233, 210].map((c, i) => Math.round(c + ([27, 31, 59][i] - c) * t)).join(",") + ")";     // old = light, new = dark
 
-export async function renderPlayers(root, { players, meta, byId }, params) {
+export async function renderPlayers(root, { players, meta, byId, notes }, params) {
   clearInterval(timer);
   const xs = players.map((p) => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
   const ys = players.map((p) => p.y), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -139,6 +139,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
       <div class="label">Profile / ${esc(p.name)}, ${when}</div>
       <h3>${esc(names[0])}</h3>
       ${chips(p, names.slice(1), meta)}
+      ${p.season === undefined ? noteHtml(p, notes) : ""}
       <h4 class="off">Offense, ${when}</h4><p>${esc(offense(p, meta.zones, rank(p.x)))}</p>
       ${p.season === undefined && styleHtml(p, meta) ? `<h4 class="how">How he plays, ${when}</h4>${styleHtml(p, meta)}` : ""}
       ${p.season === undefined && p.created ? `<h4 class="how">The shots he set up, ${span(p.created.season)}</h4>${createdHtml(p, players)}` : ""}

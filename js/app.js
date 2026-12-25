@@ -1,16 +1,16 @@
 // Heat Check. Shell: loads the data files, draws the header, and switches screens by URL hash.
-import { renderAtlas } from "./atlas.js?v=1225-1702";
-import { renderAbout } from "./about.js?v=1225-1702";
-import { renderPlayers } from "./players.js?v=1225-1702";
-import { renderCompare } from "./compare.js?v=1225-1702";
-import { renderPlay } from "./play.js?v=1225-1702";
-import { renderTeams } from "./teams.js?v=1225-1702";
-import { renderBuild } from "./build.js?v=1225-1702";
+import { renderAtlas } from "./atlas.js?v=1225-1709";
+import { renderAbout } from "./about.js?v=1225-1709";
+import { renderPlayers } from "./players.js?v=1225-1709";
+import { renderCompare } from "./compare.js?v=1225-1709";
+import { renderPlay } from "./play.js?v=1225-1709";
+import { renderTeams } from "./teams.js?v=1225-1709";
+import { renderBuild } from "./build.js?v=1225-1709";
 
 const SCREENS = [["atlas", "Atlas"], ["players", "Players"], ["compare", "Compare"], ["teams", "Teams"], ["build", "Build your card"], ["play", "Play"], ["about", "About"]];
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
-const SITE = "1225-1702";                                                         // the version of the site files, set when the zip is made
+const SITE = "1225-1709";                                                         // the version of the site files, set when the zip is made
 let data;
 
 function route() {
@@ -40,7 +40,9 @@ async function start() {
       if (!r.ok) throw new Error(`${f}.json: HTTP ${r.status}`);
       return r.json();
     })));
-    data = { players, meta, byId: new Map(players.map((p) => [p.id, p])) };
+    // notes written by a language model in the weekly build. The site works without this file.
+    const notes = await fetch("site_data/notes.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    data = { players, meta, byId: new Map(players.map((p) => [p.id, p])), notes: (notes && notes.notes) || {} };
   } catch (e) {
     $("screen").innerHTML = `<section class="later"><h2>The data did not load</h2>
       <p>Put <code>players.json</code> and <code>meta.json</code> from <code>build.py</code> in the <code>site_data</code> folder, then reload. (${esc(e.message)})</p></section>`;
