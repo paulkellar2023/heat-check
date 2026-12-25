@@ -243,7 +243,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); min-height: 32px; }
 .photo { aspect-ratio: 1.25; width: 100%; background: var(--paper); display: flex; align-items: center; justify-content: center; }
 img.photo { display: block; object-fit: cover; object-position: 50% 25%; min-height: 0; }
 .photo span { font: 400 84px/1 var(--display); color: var(--ink); text-shadow: 4px 4px 0 var(--mustard); }
-.build .strip b { font-size: 17px; line-height: 1.2; } .build .back .court { border-radius: 8px; }
+.build .strip b { font-size: 17px; line-height: 1.2; } .build .back .court { border-radius: 8px; width: 86%; margin: 0 auto; }
 .pack { position: relative; width: 100%; max-width: 360px; aspect-ratio: 5 / 7.4; }
 .pack-top, .pack-body { position: absolute; left: 0; right: 0; border: 5px solid var(--ink); background: var(--tomato) repeating-linear-gradient(135deg, transparent 0 14px, rgba(27, 31, 59, .14) 14px 16px); box-shadow: 10px 10px 0 var(--ink); }
 .pack-top { top: 0; height: 13%; border-radius: 14px 14px 0 0; border-bottom-style: dashed; transform-origin: 0 100%; }
@@ -255,4 +255,5 @@ img.photo { display: block; object-fit: cover; object-position: 50% 25%; min-hei
 @keyframes shake { 20% { transform: rotate(-2deg); } 40% { transform: rotate(2deg); } 60% { transform: rotate(-1deg); } 100% { transform: none; } }
 @keyframes pop { from { transform: translateY(40px) scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .pack.rip .pack-top, .pack.rip .pack-body, .tcard.pop { animation: none; } }
-.build .tcard { aspect-ratio: 5 / 8.5; }
+.build .tcard { aspect-ratio: 5 / 9.1; }
+.build .front .photo { aspect-ratio: auto; flex: 1 1 0; }

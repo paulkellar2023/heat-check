@@ -55,7 +55,8 @@ export function renderAbout(root, { meta }) {
   <section>
     <h2>Build your card</h2>
     <ul>
-      <li>Your sliders are matched to each player's shot zones and to his eight play-style numbers. Only the mix counts, not how high you rate yourself.</li>
+      <li>Your sliders are matched to each player's shot zones, his eight play-style numbers and his rebounds for each 36 minutes. Only the mix counts, not how high you rate yourself.</li>
+      <li>Two defense answers (the position you guard most, and the scoring level of the players you take) are matched to who each player guarded last season. They count for one quarter of the match. A player with no defense data gets the middle score.</li>
       <li>A drawing is compared with each player's shot map in 5-foot squares. With sliders and a drawing, each counts half.</li>
       <li>The network does not read your drawing. In a test, it found the right player in its first five for 30% of players, and a direct comparison did much better.</li>
       <li>Your rank in a pickup game sets the tier on the card. The "streaky or steady" answer is printed on the card and does not change the match.</li>

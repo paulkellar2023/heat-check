@@ -1,15 +1,17 @@
 // Build your card: say where your shots come from and how you get them (or answer ten questions, or draw a shot chart)
 // and get the NBA players whose game has the same shape. Everything stays in this browser.
-// The match uses the five shot zones, the play-style numbers and the drawing. It does not use the network:
+// The match uses the five shot zones, the play-style numbers, rebounds, the drawing and two defense answers. It does not use the network:
 // spike15 showed that a direct comparison finds a player from a drawing far more often than the network does.
-import { esc } from "./app.js?v=1225-0407";
-import { GX, GY, NX, coarse, courtSvg } from "./shared.js?v=1225-0407";
+import { esc } from "./app.js?v=1225-0419";
+import { GX, GY, NX, coarse, courtSvg } from "./shared.js?v=1225-0419";
 
 const ASK = ["Shots at the rim", "Floaters and short shots", "Midrange jumpers", "Corner threes", "Threes from the top and the wings"];
 // the play-style numbers of the data file, as questions and as card text
 const HOW = { drives: ["Drives to the rim", "attacks off the drive"], "pull-ups and step-backs": ["Pull-ups and step-backs", "creates his own shot off the dribble"], floaters: ["Floaters", "lives on the floater"],
   "cuts, lobs and putbacks": ["Cuts, lobs and putbacks", "finishes what teammates set up"], "post moves": ["Post-ups: hooks and turnaround shots", "works from the post"],
-  "shots off a pass": ["Shots off a pass: catch and shoot", "scores off the pass"], passing: ["Passing: setting up teammates", "sets up teammates"], "free throws": ["Getting to the free-throw line", "gets to the line"] };
+  "shots off a pass": ["Shots off a pass: catch and shoot", "scores off the pass"], passing: ["Passing: setting up teammates", "sets up teammates"], "free throws": ["Getting to the free-throw line", "gets to the line"], rebounding: ["Rebounding", "crashes the boards"] };
+// defense: the position he guards most, and how much his opponents usually score. Offense counts three quarters of the match, defense one quarter.
+const GUARD = ["guards", "forwards", "centers"], DEF_PART = .25;
 const TAGS = ["Rim-first", "Short-range scorer", "Midrange scorer", "Corner spacer", "Above-the-break shooter"];
 const HI = ["lives at the rim", "wins with floaters and short shots", "hunts the midrange jumper", "camps in the corner", "fires from the top of the arc"];
 const LO = ["stays out of the paint", "skips the floater", "skips the midrange", "leaves the corners empty", "rarely shoots from the top"];
@@ -23,7 +25,7 @@ const ZSQ = Array.from({ length: GX * GY }, (_, i) => {
   const x = (i % GX + .5) * 5 - 25, y = (Math.floor(i / GX) + .5) * 5 - 5, d = Math.hypot(x, y), three = (Math.abs(x) >= 22 && y <= 8.95) || d >= 23.75;
   return d < 4 ? 0 : d < 14 ? 1 : !three ? 2 : y <= 8.95 ? 3 : 4;
 });
-const S = { name: "", pic: "", picNote: "", mode: "hoop", rank: 5, streak: 50, moved: false, v: [60, 40, 50, 55, 50], h: [50, 50, 30, 30, 20, 50, 50, 40], life: LIFE.map(() => 50), paint: new Array(GX * GY).fill(0), pack: "sealed", back: false, pop: false };
+const S = { name: "", pic: "", picNote: "", mode: "hoop", rank: 5, streak: 50, moved: false, v: [60, 40, 50, 55, 50], h: [50, 50, 30, 30, 20, 50, 50, 40, 40], gpos: null, gload: 50, life: LIFE.map(() => 50), paint: new Array(GX * GY).fill(0), pack: "sealed", back: false, pop: false };
 const zs = (x) => { const m = x.reduce((a, b) => a + b, 0) / x.length, sd = Math.sqrt(x.reduce((a, b) => a + (b - m) ** 2, 0) / x.length) || 1; return x.map((q) => (q - m) / sd); };
 const cosine = (a, b) => a.reduce((s, q, i) => s + q * b[i], 0) / (Math.sqrt(a.reduce((s, q) => s + q * q, 0) * b.reduce((s, q) => s + q * q, 0)) || 1);
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
@@ -32,7 +34,12 @@ let squares = null;
 export function renderBuild(root, { players, meta }) {
   const pool = players.filter((p) => p.card !== "position");
   squares = squares || new Map(pool.map((p) => [p.id, coarse(p.attempts_map)]));                       // plain shares, until spike15 gives the result for a thin drawing
-  const ways = (meta.style || []).map((name, i) => ({ name, i })).filter((w) => HOW[w.name] && pool.some((p) => p.style && p.style.pct[w.i] !== null && p.style.pct[w.i] !== undefined));
+  const kinds = meta.style || [], has = (v) => v !== null && v !== undefined;
+  const ways = [...kinds.map((name, i) => ({ name, i, of: (p) => (p.style ? p.style.pct[i] : null) })), { name: "rebounding", i: kinds.length, of: (p) => (p.reb ? p.reb.pct : null) }]
+    .filter((w) => HOW[w.name] && pool.some((p) => has(w.of(p))));
+  // his place among the defenders by the usual scoring of the players he guarded, 0 to 100
+  const loads = pool.filter((p) => p.defense).map((p) => p.defense.load).sort((a, b) => a - b);
+  const tough = new Map(pool.filter((p) => p.defense).map((p) => [p.id, 100 * loads.filter((v) => v <= p.defense.load).length / loads.length]));
 
   const drawn = () => S.paint.some(Boolean);
   // the five zone numbers of the user: from the life questions, from the sliders, or from the drawing
@@ -46,13 +53,21 @@ export function renderBuild(root, { players, meta }) {
     const hoop = S.mode === "hoop", useDraw = hoop && drawn(), useSliders = !useDraw || S.moved;
     const how = hoop ? ways.map((w) => S.h[w.i]) : [], zone = mine(!useSliders), u = [...zone, ...how];
     if (!useDraw && Math.max(...u) === Math.min(...u)) return null;
-    const of = (p) => [...p.zones.pct, ...ways.slice(0, how.length).map((w) => p.style.pct[w.i] ?? 50)], zu = zs(u);
+    const of = (p) => [...p.zones.pct, ...ways.slice(0, how.length).map((w) => w.of(p) ?? 50)], zu = zs(u);
     const a = useSliders ? pool.map((p) => cosine(zu, zs(of(p)))) : null, d = useDraw ? pool.map((p) => cosine(S.paint, squares.get(p.id))) : null;
     const both = a && d, za = both && zs(a), zd = both && zs(d);
-    const list = pool.map((p, i) => ({ p, sim: both ? (a[i] + d[i]) / 2 : (a || d)[i], key: both ? za[i] + zd[i] : (a || d)[i] })).sort((x, y) => y.key - x.key).slice(0, 5);
+    // defense: his share of possessions against the position you guard, and how near his opponents' scoring level is to yours. A player with no defense data gets the middle score.
+    const useDef = hoop && S.gpos !== null && tough.size > 0, on = pool.map((p) => tough.has(p.id));
+    const part = (f) => { const z = zs(pool.filter((_, i) => on[i]).map(f)); let k = 0; return pool.map((_, i) => (on[i] ? z[k++] : 0)); };
+    const pos = useDef && part((p) => p.defense.mix[S.gpos]), lvl = useDef && part((p) => -Math.abs(S.gload - tough.get(p.id)));
+    const off = pool.map((_, i) => (both ? za[i] + zd[i] : (a || d)[i])), zo = useDef && zs(off), zg = useDef && zs(pos.map((v, i) => v + lvl[i]));
+    // the list is in the order of "key". Its numbers are the same score on the scale of the similarity (1.00 = identical), so the order and the numbers agree
+    const raw = pool.map((_, i) => (both ? (a[i] + d[i]) / 2 : (a || d)[i])), key = useDef ? zo.map((v, i) => (1 - DEF_PART) * v + DEF_PART * zg[i]) : off, zk = zs(key);
+    const mid = raw.reduce((x, y) => x + y, 0) / raw.length, wide = Math.sqrt(raw.reduce((x, y) => x + (y - mid) ** 2, 0) / raw.length);
+    const list = pool.map((p, i) => ({ p, sim: Math.min(1, mid + wide * zk[i]), key: key[i] })).sort((x, y) => y.key - x.key).slice(0, 5);
     const z = zs(zone), best = z.indexOf(Math.max(...z)), worst = z.indexOf(Math.min(...z));
     const second = how.length && useSliders ? HOW[ways[how.indexOf(Math.max(...how))].name][1] : LO[worst];
-    return { list, tag: z[best] >= 1 ? TAGS[best] : "Mixed diet", note: `${cap(HI[best])}. ${cap(second)}.`, by: both ? "your sliders and your drawing, half each" : useDraw ? "your drawing" : "your sliders" };
+    return { list, tag: z[best] >= 1 ? TAGS[best] : "Mixed diet", note: `${cap(HI[best])}. ${cap(second)}.`, useDef, by: (both ? "your sliders and your drawing, half each" : useDraw ? "your drawing" : "your sliders") + (useDef ? ", and your defense answers for one quarter" : "") };
   }
 
   root.innerHTML = `
@@ -96,6 +111,11 @@ export function renderBuild(root, { players, meta }) {
         <div class="label" style="margin:16px 0 6px">Streaky or steady</div>
         ${row("Are you a streaky shooter or a steady one?", S.streak, "streak", 0, "streaky: hot and cold nights", "steady: the same every night")}
         <p class="small" style="margin-top:6px">This goes on your card. It does not change the match.</p>
+        ${tough.size ? `<div class="label" style="margin:16px 0 6px">On defense</div>
+        <p class="small">Which position do you guard most? Click again to clear.</p>
+        <div class="switch" style="margin:6px 0 10px">${GUARD.map((g, k) => `<button data-guard="${k}" aria-pressed="${S.gpos === k}">${cap(g)}</button>`).join("")}</div>
+        ${row("Do you take their best scorer or a lower scorer?", S.gload, "gload", 0, "their lowest scorer", "their best scorer")}
+        <p class="small" style="margin-top:6px">${S.gpos === null ? "Pick a position to use these two answers." : "These two answers count for one quarter of the match."} NBA defense data is from the ${meta.defense_season}-${String(meta.defense_season + 1).slice(2)} season.</p>` : ""}
         <div class="label" style="margin:16px 0 6px">Reality check</div>
         <p class="small">In a normal pickup game with 10 players on the floor, where do you rank? 1 is the best player, 10 is the last pick. This sets the tier on your card. The sliders set your style only.</p>
         <label class="srow"><span>Your rank</span><input type="range" min="1" max="10" value="${S.rank}" data-set="rank"><b>${S.rank}</b></label>`
@@ -124,6 +144,7 @@ export function renderBuild(root, { players, meta }) {
         <div class="label" style="margin-top:6px">Your twin's shot map: ${esc(twin.name)}</div>
         ${courtSvg(twin, meta, meta, twin.name, true)}
         <div class="small">Real shots of ${esc(twin.name)} this season. Not a map of your shots. The match uses ${m.by}.</div>
+        ${m.useDef ? `<div class="small"><b>On defense:</b> you guard ${GUARD[S.gpos]} and take ${S.gload >= 65 ? "their top scorers" : S.gload <= 35 ? "their lower scorers" : "average scorers"}.${twin.defense ? ` He guarded ${GUARD[S.gpos]} on ${twin.defense.mix[S.gpos]}% of his possessions.` : ""}</div>` : ""}
       </div>`;
     return still ? `<div class="tcard still">${front}</div><div class="tcard still">${back}</div>` : front + back;
   }
@@ -158,10 +179,10 @@ body { padding: 24px; } .sheet-out { display: flex; flex-wrap: wrap; gap: 36px; 
   root.querySelector(".build").addEventListener("input", (e) => {
     const el = e.target;
     if (el.id === "bname") S.name = el.value;
-    else if (el.dataset.set === "rank" || el.dataset.set === "streak") S[el.dataset.set] = Number(el.value);
+    else if (["rank", "streak", "gload"].includes(el.dataset.set)) S[el.dataset.set] = Number(el.value);
     else if (el.dataset.set) { S[el.dataset.set][Number(el.dataset.i)] = Number(el.value); S.moved = S.moved || el.dataset.set !== "life"; }
     else return;
-    if (el.dataset.set && el.dataset.set !== "life" && el.dataset.set !== "streak") el.nextElementSibling.textContent = el.value;
+    if (el.dataset.set && !["life", "streak", "gload"].includes(el.dataset.set)) el.nextElementSibling.textContent = el.value;
     card();
   });
   // The photo is read inside the browser and made smaller. It is kept as text in the page, so it also goes into a downloaded card.
@@ -191,6 +212,7 @@ body { padding: 24px; } .sheet-out { display: flex; flex-wrap: wrap; gap: 36px; 
     if (sq) { const i = Number(sq.dataset.sq); S.paint[i] = (S.paint[i] + 1) % 4; form(); card(); return; }
     if (!b) return;
     if (b.dataset.mode) { S.mode = b.dataset.mode; form(); card(); }
+    else if (b.dataset.guard) { S.gpos = S.gpos === Number(b.dataset.guard) ? null : Number(b.dataset.guard); form(); card(); }
     else if (b.id === "bclear") { S.paint.fill(0); form(); card(); }
     else if (b.id === "bflip") { S.back = !S.back; root.querySelector("#btcard").classList.toggle("flipped", S.back); }
     else if (b.id === "bseal") { S.pack = "sealed"; S.back = false; card(); }
