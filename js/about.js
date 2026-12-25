@@ -44,6 +44,15 @@ export function renderAbout(root, { meta }) {
     <p class="small" style="margin-top:10px">All eight passed the rule (0.77 to 0.92). Play-by-play has no screens, no dribbles, no touches and no movement without the ball. Those need camera tracking data, which is not public.</p>
   </section>
   <section>
+    <h2>The shots he set up</h2>
+    <p>Some passers have a second map: where their teammates scored off their passes last season. The model reads it as it reads a shot map. An assisted shot is always a make, so the map has shot places only.</p>
+    <ul>
+      <li>Test inside one season: from a passer's odd games, the model had to find his even games among all passers. With a full season (300 or more assists) it did so in its first five for 70% of passers. A direct comparison of the maps reached 54%.</li>
+      <li>Test from one season to the next: 67% for passers who stayed on their team, and 33% for passers who changed teams. The map follows the team more than the passer.</li>
+      <li>So the map shows only for a passer with 300 or more assists last season who is still on the same team. Read it as "the shots he set up on that team", not as his own style.</li>
+    </ul>
+  </section>
+  <section>
     <h2>The Teams screen</h2>
     <ul>
       <li>Shot choice and shot making are in points per 100 shots, from field goals only. Free throws are not counted, so a team that draws many fouls looks worse here than it is.</li>
@@ -75,6 +84,7 @@ export function renderAbout(root, { meta }) {
       <tr><td>Offensive rebounds as a ninth play-style number</td><td>Steady (0.87), but it ranks players almost the same as cuts, lobs and putbacks (0.87). It adds nothing new.</td></tr>
       <tr><td>Who he passes to: threes, or layups and dunks</td><td>Agreement of 0.49 and 0.37. His teammates decide too much.</td></tr>
       <tr><td>Turnovers, and the bad-pass part of them</td><td>Agreement of 0.59 and 0.50. Just below the rule of 0.6.</td></tr>
+      <tr><td>This season's map of the shots a passer sets up</td><td>Found in the first five for 37% of passers (rule: 50%). Too few assists so far this season.</td></tr>
     </table>
     <p class="small" style="margin-top:10px">One league fact did hold: late in games, all teams take more threes from above the break.</p>
   </section>

@@ -1,6 +1,6 @@
 // Players screen: one player as a trading card that flips, his seasons as a film, his twins, and his profile in words.
-import { esc } from "./app.js?v=1225-0419";
-import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips } from "./shared.js?v=1225-0419";
+import { esc } from "./app.js?v=1225-0432";
+import { mix, fold, span, signed, ZONE_NAME, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, axesSvg, middle, styleHtml, chips, createdHtml } from "./shared.js?v=1225-0432";
 
 let kind = "dna", among = "now", flipped = false, timer = null, zoom = true;
 const W = 800, H = 480, PAD = 30;
@@ -143,6 +143,7 @@ export async function renderPlayers(root, { players, meta, byId }, params) {
       ${chips(p, names.slice(1), meta)}
       <h4 class="off">Offense, ${when}</h4><p>${esc(offense(p, meta.zones, rank(p.x)))}</p>
       ${p.season === undefined && styleHtml(p, meta) ? `<h4 class="how">How he plays, ${when}</h4>${styleHtml(p, meta)}` : ""}
+      ${p.season === undefined && p.created ? `<h4 class="how">The shots he set up, ${span(p.created.season)}</h4>${createdHtml(p, players)}` : ""}
       ${p.defense ? `<h4 class="def">Defense, ${last}</h4>${defense(p)}` : ""}
       ${p.zone_change ? `<h4 class="chg">Change in his offense from ${last}</h4>${change(p, meta.zones)}` : ""}
       ${COURT_NOTE}`;

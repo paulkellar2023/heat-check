@@ -1,5 +1,5 @@
 // Heat Check. Pieces that more than one screen uses: words for a profile, the shot map, and the past seasons.
-import { esc } from "./app.js?v=1225-0419";
+import { esc } from "./app.js?v=1225-0432";
 
 export const NX = 25, NY = 20;
 // The court picture uses 5-foot squares. The model keeps its 2-foot cells; this is for the picture and the pointer text only.
@@ -71,6 +71,17 @@ export function styleHtml(p, meta) {
 
 // The chips under the profile name: the role first (teal), then the other shot tags.
 export const chips = (p, more, meta) => (p.role || more.length ? `<div class="chips">${p.role ? `<span class="role" title="Role: the play-style number where he stands highest, if he is in the top fifth of players. A player needs ${meta.role_min} shots this season.">Role: ${esc(p.role)}</span>` : ""}${more.map((t) => `<span title="A tag means that zone's share of his shots is in the top fifth of the league.">${esc(t)}</span>`).join("")}</div>` : "");
+
+// The shots he set up last season: where his teammates scored off his passes. The model reads this map as it reads a shot map (spike20).
+// The map follows the team more than the passer (spike21), so the data file has it only for a passer who is still on that team.
+export function createdHtml(p, players) {
+  const c = p.created;
+  if (!c) return "";
+  const like = c.twins.map((t) => players.find((q) => q.id === t.id)).filter(Boolean).map((q) => `<a href="#/players?p=${q.id}">${esc(q.name)}</a>`).join(", ");
+  return `<p>Where his teammates scored off his passes for the ${esc(c.team)} in ${span(c.season)}: ${c.n} assisted shots.${like ? ` Passers who set up the most similar shots that season: ${like}.` : ""}</p>
+    <div class="setup-map">${courtSvg({ attempts_map: c.map }, null, null, `the shots ${p.name} set up`, true).replace('<div class="tip" id="spot" hidden></div>', "")}</div>
+    <p class="small">Darker = more of the shots he set up. The model reads this map as it reads a shot map. The map depends on his teammates, so it shows only while he is on the same team.</p>`;
+}
 
 // Defense in words, from last season's matchup data: who he guarded, and for guards and forwards how well.
 export function defense(p) {

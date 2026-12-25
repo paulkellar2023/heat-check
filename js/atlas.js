@@ -1,7 +1,7 @@
 // Atlas screen: every player as one dot on two axes. Pick a player to see his profile, shot map and twins.
 // With "All seasons" on, past player-seasons can be searched and compared too.
-import { esc } from "./app.js?v=1225-0419";
-import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips } from "./shared.js?v=1225-0419";
+import { esc } from "./app.js?v=1225-0432";
+import { NX, NY, mix, fold, short, span, guarded, past, loadPast, offense, defense, change, unpack, courtSvg, effHtml, COURT_NOTE, courtHover, middle, styleHtml, chips, createdHtml } from "./shared.js?v=1225-0432";
 
 const W = 800, H = 600, PAD = 34;
 let kind = "dna", among = "now", scope = "now";
@@ -123,6 +123,7 @@ export function renderAtlas(root, { players, meta, byId }, params) {
       <h4 class="off">Offense, ${isPast(p) ? span(p.season) : span(meta.season)}</h4>
       <p>${esc(offense(p, meta.zones, rank(p.x, xs)))}</p>
       ${!isPast(p) && styleHtml(p, meta) ? `<h4 class="how">How he plays, ${span(meta.season)}</h4>${styleHtml(p, meta)}` : ""}
+      ${!isPast(p) && p.created ? `<h4 class="how">The shots he set up, ${span(p.created.season)}</h4>${createdHtml(p, players)}` : ""}
       ${p.defense ? `<h4 class="def">Defense, ${last}</h4>${defense(p)}` : ""}
       ${p.zone_change ? `<h4 class="chg">Change in his offense from ${last}</h4>${change(p, meta.zones)}` : ""}`;
     current = p;
